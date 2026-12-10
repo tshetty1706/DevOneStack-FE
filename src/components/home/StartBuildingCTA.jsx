@@ -1,8 +1,6 @@
-import React, { useRef } from 'react';
+import { useRef } from 'react';
 import { Card, Button } from 'antd';
 import { motion, useInView } from 'motion/react';
-import { useNavigate } from 'react-router-dom';
-import { useAuth } from '../../context/AuthContext';
 
 // React Icons Imports for CTA visual badging
 import { FaReact, FaDocker, FaGitAlt } from 'react-icons/fa';
@@ -54,8 +52,6 @@ function hexToRgb(hex) {
 export default function StartBuildingCTA() {
   const containerRef = useRef(null);
   const isInView = useInView(containerRef, { once: true, amount: 0.3 });
-  const navigate = useNavigate();
-  const { user } = useAuth();
 
   return (
     <section className="cta-section" ref={containerRef} style={{ position: 'relative', overflow: 'hidden' }}>
@@ -100,7 +96,7 @@ export default function StartBuildingCTA() {
           {/* MongoDB Node Connections */}
           <line x1="80%" y1="80%" x2="67%" y2="65%" stroke="var(--grid-line)" strokeWidth="1" />
           <line x1="80%" y1="80%" x2="100%" y2="92%" stroke="var(--grid-line)" strokeWidth="1" />
-          
+
           {/* Connection to Sparkle Star */}
           <line x1="80%" y1="80%" x2="91%" y2="75%" stroke="var(--grid-line)" strokeWidth="1" />
         </svg>
@@ -161,9 +157,9 @@ export default function StartBuildingCTA() {
           animate={
             isInView
               ? {
-                  opacity: 1,
-                  y: [0, -10, 0],
-                }
+                opacity: 1,
+                y: [0, -10, 0],
+              }
               : {}
           }
           transition={{
@@ -205,9 +201,9 @@ export default function StartBuildingCTA() {
               gap: '8px',
               color: '#ffffff',
             }}
-            onClick={() => navigate(user ? `/u/${encodeURIComponent(user.username || 'user')}/dashboard` : '/signup')}
+            onClick={() => {}}
           >
-            {user ? 'Go to your workspaces' : 'Create your first tool space'}
+            Create your first tool space
             <svg
               width="16"
               height="16"
