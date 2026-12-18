@@ -74,13 +74,6 @@ export default function AuthHeroLogin() {
             <div className="auth-screen-body">
               {/* Sidebar */}
               <div className="auth-screen-sidebar">
-                <div className="screen-logo-mark">
-                  <svg width="15" height="15" viewBox="0 0 32 32" fill="none">
-                    <path d="M16 2L6 7L16 12L26 7L16 2Z" fill="#6366f1" />
-                    <path d="M6 13L16 18L26 13" stroke="#6366f1" strokeWidth="2" />
-                    <path d="M6 19L16 24L26 19" stroke="#6366f1" strokeWidth="2" opacity="0.6" />
-                  </svg>
-                </div>
                 <div className="screen-nav-item active"><FiHome size={11} /> <span>Home</span></div>
                 <div className="screen-nav-item"><FiBookOpen size={11} /> <span>Docs</span></div>
                 <div className="screen-nav-item"><FiLayers size={11} /> <span>Learning</span></div>
@@ -89,45 +82,26 @@ export default function AuthHeroLogin() {
                 <div className="screen-nav-item"><FiUsers size={11} /> <span>Communities</span></div>
               </div>
 
-              {/* Main Preview Grid */}
+              {/* Main Preview Grid - 2 stacked resource preview cards */}
               <div className="auth-screen-main">
-                <div className="screen-grid-cards">
-                  <div className="screen-mini-card">
-                    <div className="mini-card-icon blue"><FaReact size={13} /></div>
+                <div className="screen-grid-cards" style={{ gridTemplateColumns: '1fr', gap: '10px' }}>
+                  <div className="screen-mini-card" style={{ padding: '12px 14px' }}>
+                    <div className="mini-card-icon blue" style={{ width: '24px', height: '24px', borderRadius: '6px' }} />
                     <div className="mini-card-lines">
-                      <span className="line-sm" style={{ width: '60%' }} />
-                      <span className="line-xs" style={{ width: '40%' }} />
+                      <span className="line-sm" style={{ width: '58%' }} />
+                      <span className="line-xs" style={{ width: '38%' }} />
                     </div>
                   </div>
-                  <div className="screen-mini-card">
-                    <div className="mini-card-icon purple"><SiSpringboot size={13} /></div>
+                  <div className="screen-mini-card" style={{ padding: '12px 14px' }}>
+                    <div className="mini-card-icon green" style={{ width: '24px', height: '24px', borderRadius: '6px' }} />
                     <div className="mini-card-lines">
-                      <span className="line-sm" style={{ width: '70%' }} />
-                      <span className="line-xs" style={{ width: '35%' }} />
-                    </div>
-                  </div>
-                  <div className="screen-mini-card">
-                    <div className="mini-card-icon green"><FaNodeJs size={13} /></div>
-                    <div className="mini-card-lines">
-                      <span className="line-sm" style={{ width: '55%' }} />
-                      <span className="line-xs" style={{ width: '45%' }} />
-                    </div>
-                  </div>
-                  <div className="screen-mini-card">
-                    <div className="mini-card-icon indigo"><FiCode size={13} /></div>
-                    <div className="mini-card-lines">
-                      <span className="line-sm" style={{ width: '65%' }} />
-                      <span className="line-xs" style={{ width: '30%' }} />
+                      <span className="line-sm" style={{ width: '48%' }} />
+                      <span className="line-xs" style={{ width: '32%' }} />
                     </div>
                   </div>
                 </div>
               </div>
             </div>
-          </div>
-
-          {/* Laptop Base Stand */}
-          <div className="auth-laptop-base">
-            <div className="laptop-notch" />
           </div>
 
           {/* Floating Recent Activity Card */}

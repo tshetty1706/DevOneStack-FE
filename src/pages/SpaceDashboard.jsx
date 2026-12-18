@@ -28,11 +28,9 @@ import LearningsSection from '../components/spaces/LearningsSection';
 import SnippetsSection from '../components/spaces/SnippetsSection';
 import ReposSection from '../components/spaces/ReposSection';
 import PromptsSection from '../components/spaces/PromptsSection';
-import CommunitiesSection from '../components/spaces/CommunitiesSection';
 import TagsSection from '../components/spaces/TagsSection';
 import SettingsSection from '../components/spaces/SettingsSection';
 import SpaceIcon from '../components/spaces/SpaceIcon';
-import SpaceCollaboratorsModal from '../components/spaces/SpaceCollaboratorsModal';
 import {
   QuickAddNoteModal,
   QuickAddLearningModal,
@@ -136,18 +134,6 @@ const SECTIONS = {
   ),
   prompts: ({ space, isLight, highlightId, selectedFolderId, onSelectFolder, onNavigateSection, canEdit, canManage }) => (
     <PromptsSection
-      space={space}
-      isLight={isLight}
-      highlightId={highlightId}
-      selectedFolderId={selectedFolderId}
-      onSelectFolder={onSelectFolder}
-      onNavigateSection={onNavigateSection}
-      canEdit={canEdit}
-      canManage={canManage}
-    />
-  ),
-  communities: ({ space, isLight, highlightId, selectedFolderId, onSelectFolder, onNavigateSection, canEdit, canManage }) => (
-    <CommunitiesSection
       space={space}
       isLight={isLight}
       highlightId={highlightId}
@@ -1416,16 +1402,6 @@ export default function SpaceDashboard() {
           </div>
         )}
       </AnimatePresence>
-
-      {/* Space Collaboration & Access Modal */}
-      {space && (
-        <SpaceCollaboratorsModal
-          space={space}
-          visible={showShareModal}
-          onClose={() => setShowShareModal(false)}
-          onSpaceUpdated={() => queryClient.invalidateQueries(['space', spaceId])}
-        />
-      )}
     </div>
   );
 }

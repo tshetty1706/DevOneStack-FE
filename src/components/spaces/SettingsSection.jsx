@@ -7,7 +7,6 @@ import api from '../../api/axios';
 import { useAuth } from '../../context/AuthContext';
 import SpaceIcon from './SpaceIcon';
 import { ALL_MODULES } from '../../constants/templates';
-import CollaboratorsManager from './CollaboratorsManager';
 
 export default function SettingsSection({ space, isLight, canManage = true }) {
   const { user } = useAuth();
@@ -242,29 +241,6 @@ export default function SettingsSection({ space, isLight, canManage = true }) {
             Save Changes
           </Button>
 
-          {/* Collaborators Section */}
-          <div style={{
-            marginTop: '20px',
-            paddingTop: '20px',
-            borderTop: `1px solid ${isLight ? '#e5e7eb' : 'rgba(255,255,255,0.08)'}`
-          }}>
-            <h4 style={{ fontSize: '13px', fontWeight: 700, color: isLight ? '#111' : '#fff', marginBottom: '4px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
-              Space Collaborators & Permissions
-            </h4>
-            <p style={{ fontSize: '12px', color: '#888', margin: '0 0 16px' }}>
-              Manage team members, roles, and pending invitations for this space.
-            </p>
-            <CollaboratorsManager
-              space={space}
-              isLight={isLight}
-              currentUser={user}
-              onSpaceUpdated={() => {
-                queryClient.invalidateQueries(['space', space._id]);
-                queryClient.invalidateQueries(['spaces']);
-              }}
-            />
-          </div>
-
           {/* Danger Zone */}
           <div style={{
             marginTop: '24px', padding: '16px', borderRadius: '12px',
@@ -285,17 +261,7 @@ export default function SettingsSection({ space, isLight, canManage = true }) {
           </div>
         </div>
       ) : (
-        /* Collaborator Section for non-owners */
         <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-          <CollaboratorsManager
-            space={space}
-            isLight={isLight}
-            currentUser={user}
-            onSpaceUpdated={() => {
-              queryClient.invalidateQueries(['space', space._id]);
-              queryClient.invalidateQueries(['spaces']);
-            }}
-          />
         </div>
       )}
 

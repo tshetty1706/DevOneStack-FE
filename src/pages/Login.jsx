@@ -8,9 +8,9 @@ import { FiMail, FiLock, FiEye, FiEyeOff, FiArrowRight, FiArrowLeft, FiAlertCirc
 import { login as loginApi, googleAuthUrl } from '../api/auth';
 import { useAuth } from '../context/AuthContext';
 import AuthHeroLogin from '../components/auth/AuthHeroLogin';
-import AccountNotFoundModal from '../components/auth/AccountNotFoundModal';
 import ForgotPasswordModal from '../components/auth/ForgotPasswordModal';
 import OnlyLogo from '../components/layout/OnlyLogo';
+import OtpVerificationForm from '../components/auth/OtpVerificationForm';
 import './auth.css';
 
 const loginSchema = z.object({
@@ -29,10 +29,8 @@ export default function Login() {
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [rememberMe, setRememberMe] = useState(false);
-  const [showNotFoundModal, setShowNotFoundModal] = useState(false);
   const [showForgotModal, setShowForgotModal] = useState(false);
-  const [modalProvider, setModalProvider] = useState('credentials');
-  const [modalCustomMsg, setModalCustomMsg] = useState('');
+  const [otpEmail, setOtpEmail] = useState('');
 
   const { register, handleSubmit, setValue, watch, formState: { errors } } = useForm({
     resolver: zodResolver(loginSchema),
@@ -69,21 +67,10 @@ export default function Login() {
     }
 
     if (errParam === 'account_not_found') {
-      setModalProvider(providerParam || 'oauth');
-      setModalCustomMsg(
-        providerParam === 'google'
-          ? "No account exists with this Google account. Please create an account first."
-          : "We couldn't find a DevOneStack account associated with this login method."
-      );
-      setShowNotFoundModal(true);
+      setApiError('Unable to sign in with this method. Please try again.');
+      setErrorType('account_not_found');
     } else if (errParam === 'account_exists') {
-      if (providerParam === 'local') {
-        setApiError('This email is already registered with email and password. Please log in using your email and password.');
-      } else if (providerParam === 'google') {
-        setApiError('This email is already registered with Google. Please log in using Continue with Google.');
-      } else {
-        setApiError(`An account with this email already exists via ${providerParam}. Please sign in using that method.`);
-      }
+      setApiError('Unable to sign in with this method. Please try again.');
       setErrorType('account_exists');
     } else if (errParam === 'oauth_failed') {
       setApiError('Sign-in failed. Try again or use email instead.');
@@ -109,17 +96,15 @@ export default function Login() {
         setErrorType('locked');
         setApiError('Too many failed attempts. Account locked for 15 minutes.');
       } else if (status === 403 || err.response?.data?.unverified) {
-        setErrorType('unverified');
-        setApiError('Please verify your email address before logging in.');
+        setOtpEmail(err.response?.data?.email || data.email);
       } else if (
         status === 404 ||
         errorMsg.toLowerCase().includes('not found') ||
         errorMsg.toLowerCase().includes('no user') ||
         errorMsg.toLowerCase().includes('does not exist')
       ) {
-        setErrorType('account_not_found');
-        setModalProvider('credentials');
-        setShowNotFoundModal(true);
+        setErrorType('invalid_credentials');
+        setApiError('Incorrect email or password.');
       } else if (status === 401) {
         setErrorType('invalid_credentials');
         setApiError('Incorrect email or password.');
@@ -179,6 +164,14 @@ export default function Login() {
                 <OnlyLogo width={22} height={22} />
                 <span className="auth-card-brand-title">DevOneStack</span>
               </Link>
+
+              {otpEmail ? (
+                <>
+                  <h1 className="auth-card-title">Verify Your Email</h1>
+                  <OtpVerificationForm email={otpEmail} onBack={() => setOtpEmail('')} />
+                </>
+              ) : (
+                <>
 
               {/* Card Title & Subtitle */}
               <h1 className="auth-card-title">Log in to DevOneStack</h1>
@@ -348,19 +341,12 @@ export default function Login() {
                   </Link>
                 </p>
               </form>
+                </>
+              )}
             </div>
           </div>
         </div>
       </main>
-
-      {/* Account Not Found Modal */}
-      <AccountNotFoundModal
-        isOpen={showNotFoundModal}
-        onClose={() => setShowNotFoundModal(false)}
-        email={emailValue}
-        provider={modalProvider}
-        customMessage={modalCustomMsg}
-      />
 
       {/* Forgot Password In-Modal Experience */}
       <ForgotPasswordModal

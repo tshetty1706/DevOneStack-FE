@@ -8,6 +8,7 @@ import { FiMail, FiLock, FiEye, FiEyeOff, FiArrowRight, FiArrowLeft, FiCheck, Fi
 import { signup as signupApi, googleSignupUrl } from '../api/auth';
 import { useAuth } from '../context/AuthContext';
 import AuthHeroSignup from '../components/auth/AuthHeroSignup';
+import OtpVerificationForm from '../components/auth/OtpVerificationForm';
 import OnlyLogo from '../components/layout/OnlyLogo';
 import './auth.css';
 
@@ -28,6 +29,7 @@ export default function Signup() {
   const [successMsg, setSuccessMsg] = useState('');
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
+  const [otpEmail, setOtpEmail] = useState('');
 
   const { register, handleSubmit, watch, formState: { errors } } = useForm({
     resolver: zodResolver(signupSchema),
@@ -57,7 +59,11 @@ export default function Signup() {
         email: data.email,
         password: data.password,
       });
-      setSuccessMsg(response.message || 'Account created successfully! Please verify your email.');
+      if (response.requiresOtp) {
+        setOtpEmail(response.email || data.email);
+      } else {
+        setSuccessMsg(response.message || 'Account created successfully! Please verify your email.');
+      }
     } catch (err) {
       const msg = err.response?.data?.error;
       if (msg && msg.includes('already exists')) {
@@ -101,6 +107,13 @@ export default function Signup() {
                 <span className="auth-card-brand-title">DevOneStack</span>
               </Link>
 
+              {otpEmail ? (
+                <>
+                  <h1 className="auth-card-title">Verify Your Email</h1>
+                  <OtpVerificationForm email={otpEmail} onBack={() => setOtpEmail('')} />
+                </>
+              ) : (
+                <>
               {/* Title & Subtitle */}
               <h1 className="auth-card-title">Create a New Account</h1>
               <p className="auth-card-subtitle">
@@ -266,6 +279,8 @@ export default function Signup() {
                     </Link>
                   </p>
                 </form>
+              )}
+                </>
               )}
             </div>
           </div>

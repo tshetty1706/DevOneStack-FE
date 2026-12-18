@@ -4,8 +4,6 @@ import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { useTheme } from '../../context/ThemeContext';
 import { inboxApi } from '../../api/inboxApi';
-import { cloneApi } from '../../api/cloneApi';
-import UserMiniProfileModal from '../community/UserMiniProfileModal';
 import {
   RiCheckDoubleLine,
   RiCloseLine,
@@ -184,19 +182,7 @@ export default function InboxModal({ visible, onClose, onUnreadCountChange }) {
     }
   };
 
-  const handleExecuteClone = async (reqId) => {
-    try {
-      setExecutingCloneId(reqId);
-      const res = await cloneApi.executeApprovedClone(reqId);
-      message.success('Clone created successfully! Opening your new Space...');
-      onClose();
-      navigate(`/u/${encodeURIComponent(user.username || 'user')}/spaces/${res.space._id}`);
-    } catch (err) {
-      message.error(err.response?.data?.message || 'Failed to clone Space.');
-    } finally {
-      setExecutingCloneId(null);
-    }
-  };
+  const handleExecuteClone = async () => {};
 
   const anyToggleOn = allowPublishing || allowCollaborators || allowOthersToClone;
 
@@ -856,15 +842,6 @@ export default function InboxModal({ visible, onClose, onUnreadCountChange }) {
           )}
         </div>
       </Modal>
-
-      {/* User Mini Profile Preview Modal */}
-      {previewUsername && (
-        <UserMiniProfileModal
-          username={previewUsername}
-          visible={!!previewUsername}
-          onClose={() => setPreviewUsername(null)}
-        />
-      )}
     </>
   );
 }
