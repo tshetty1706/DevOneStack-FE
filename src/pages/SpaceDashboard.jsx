@@ -338,11 +338,14 @@ export default function SpaceDashboard() {
     if (target === 'notes') setOpenNoteId(id);
     setHighlightId(id);
 
-    // If folderId is passed, use it; otherwise preserve current selectedFolderId
-    const effectiveFolderId = folderId !== null ? folderId : selectedFolderId;
+    // If folderId is passed, use it; when switching to explorer without an explicit folderId, start at root
+    const effectiveFolderId = folderId !== null ? folderId : (target === 'explorer' ? null : selectedFolderId);
     if (folderId !== null) {
       setSelectedFolderId(folderId);
       setHighlightFolderId(folderId);
+    } else if (target === 'explorer') {
+      setSelectedFolderId(null);
+      setHighlightFolderId(null);
     }
     setMobileSidebarOpen(false);
 

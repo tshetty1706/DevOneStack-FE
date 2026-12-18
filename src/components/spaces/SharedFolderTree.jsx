@@ -10,6 +10,11 @@ import {
   RiMore2Fill,
   RiStickyNoteLine,
   RiLightbulbLine,
+  RiBugLine,
+  RiErrorWarningLine,
+  RiCheckboxCircleLine,
+  RiQuestionLine,
+  RiSparklingLine,
   RiCodeSSlashLine,
   RiFileTextLine,
   RiRobot2Line,
@@ -39,8 +44,13 @@ import {
 } from './QuickAddModals';
 
 const ITEM_TYPE_META = {
-  note:      { label: 'Note',      icon: RiStickyNoteLine, color: '#10b981', section: 'notes' },
-  learning:  { label: 'Learning',  icon: RiLightbulbLine,  color: '#eab308', section: 'learnings' },
+  note:            { label: 'Note',          icon: RiStickyNoteLine,     color: '#10b981', section: 'notes' },
+  learning:        { label: 'Learning',      icon: RiLightbulbLine,      color: '#eab308', section: 'learnings' },
+  fix:             { label: 'Fix',           icon: RiBugLine,            color: '#f87171', section: 'learnings' },
+  gotcha:          { label: 'Gotcha',        icon: RiErrorWarningLine,   color: '#f97316', section: 'learnings' },
+  'best-practice': { label: 'Best Practice', icon: RiCheckboxCircleLine, color: '#10b981', section: 'learnings' },
+  question:        { label: 'Question',      icon: RiQuestionLine,       color: '#0ea5e9', section: 'learnings' },
+  idea:            { label: 'Idea',          icon: RiSparklingLine,      color: '#a855f7', section: 'learnings' },
   snippet:   { label: 'Snippet',   icon: RiCodeSSlashLine, color: '#818cf8', section: 'snippets' },
   doc:       { label: 'Doc',       icon: RiFileTextLine,   color: '#60a5fa', section: 'docs' },
   prompt:    { label: 'Prompt',    icon: RiRobot2Line,     color: '#f472b6', section: 'prompts' },
@@ -665,7 +675,7 @@ export default function SharedFolderTree({
 
               {/* Items inside this folder */}
               {folderItems.map(item => {
-                const meta = ITEM_TYPE_META[item.type] || ITEM_TYPE_META.note;
+                const meta = ITEM_TYPE_META[item.learningType] || ITEM_TYPE_META[item.type] || ITEM_TYPE_META.note;
                 const ItemIcon = meta.icon;
                 const isItemActive = selectedItemId === item._id;
                 const isItemEditing = editingId === `item:${item._id}`;
@@ -1099,7 +1109,7 @@ export default function SharedFolderTree({
 
         {/* Root-level Items (items directly at Space Root) */}
         {(itemsByFolder.get('root') || []).map(item => {
-          const meta = ITEM_TYPE_META[item.type] || ITEM_TYPE_META.note;
+          const meta = ITEM_TYPE_META[item.learningType] || ITEM_TYPE_META[item.type] || ITEM_TYPE_META.note;
           const ItemIcon = meta.icon;
           const isItemActive = selectedItemId === item._id;
           const isItemEditing = editingId === `item:${item._id}`;

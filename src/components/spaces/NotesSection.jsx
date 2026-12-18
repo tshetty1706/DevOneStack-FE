@@ -270,7 +270,7 @@ export default function NotesSection({
         clearTimeout(autosaveTimerRef.current);
         const { noteId, title, content } = pendingEditRef.current;
         if (noteId && saveStatusRef.current === 'unsaved') {
-          api.patch(`/api/spaces/${space._id}/items/${noteId}`, { title, content }).catch(() => {});
+          api.patch(`/api/spaces/${space._id}/items/${noteId}`, { title, content }).catch(() => { });
         }
       }
     };
@@ -684,25 +684,18 @@ export default function NotesSection({
                   )}
 
                   <div
-                    onClick={() => {
-                      if (onNavigateSection) {
-                        onNavigateSection('explorer', activeNote._id, activeNote.folderId);
-                      }
-                    }}
                     style={{
                       display: 'flex',
                       alignItems: 'center',
                       gap: '6px',
                       fontSize: '12.5px',
                       color: accent,
-                      cursor: 'pointer',
                       fontWeight: 600,
                       overflow: 'hidden',
                       textOverflow: 'ellipsis',
                       whiteSpace: 'nowrap',
                       minWidth: 0,
                     }}
-                    title="Click to view in Explorer"
                   >
                     <RiFolderLine size={14} style={{ flexShrink: 0 }} />
                     <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
