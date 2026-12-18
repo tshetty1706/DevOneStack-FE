@@ -152,7 +152,7 @@ export default function ExplorerSection({
 
       const matchesType = selectedTypeFilter === 'all' || item.type === selectedTypeFilter;
 
-      if (searchQuery || selectedTypeFilter !== 'all') {
+      if (searchQuery) {
         return matchesSearch && matchesType;
       }
 

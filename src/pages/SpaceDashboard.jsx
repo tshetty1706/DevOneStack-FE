@@ -40,6 +40,7 @@ import {
   QuickAddPromptModal,
   QuickAddCommunityModal,
 } from '../components/spaces/QuickAddModals';
+import ShareAccessModal from '../components/spaces/ShareAccessModal';
 
 const SIDEBAR_ITEMS = [
   { id: 'overview', icon: RiHome4Line, label: 'Overview', isFixed: true },
@@ -246,7 +247,7 @@ export default function SpaceDashboard() {
     }
     try {
       setIsCloning(true);
-      const res = await api.post(`/api/clone/public/${space._id}`);
+      const res = await api.post(`/api/spaces/${space._id}/clone`);
       message.success('Space cloned successfully to your account!');
       if (res.data?.space?._id) {
         navigate(`/spaces/${res.data.space._id}`);
@@ -1071,7 +1072,7 @@ export default function SpaceDashboard() {
                 )}
 
                 {/* Direct Clone Button for public space if allowed */}
-                {space.visibility === 'public' && user && space.allowCloning !== false && (
+                {space.visibility === 'public' && user && !space.isOwner && space.clonePermissions?.allowCloning === true && (
                   <button
                     type="button"
                     disabled={isCloning}
@@ -1404,6 +1405,14 @@ export default function SpaceDashboard() {
           </div>
         )}
       </AnimatePresence>
+      <ShareAccessModal
+        open={showShareModal}
+        onClose={() => setShowShareModal(false)}
+        space={space}
+        currentUser={user}
+        isLight={isLight}
+        onLeftSpace={() => navigate('/dashboard')}
+      />
     </div>
   );
 }
