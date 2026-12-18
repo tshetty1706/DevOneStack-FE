@@ -80,14 +80,14 @@ export default function ShareAccessModal({
       return res.data;
     },
     onSuccess: () => {
-      message.success('Collaborator added');
+      message.success('Collaborator invitation sent');
       setSearchText('');
       setDropdownOpen(false);
       queryClient.invalidateQueries({ queryKey: ['space-collaborators', spaceId] });
       queryClient.invalidateQueries({ queryKey: ['space', spaceId] });
     },
     onError: (err) => {
-      message.error(err.response?.data?.error || 'Failed to add collaborator');
+      message.error(err.response?.data?.error || 'Failed to send invitation');
     },
   });
 
@@ -137,7 +137,22 @@ export default function ShareAccessModal({
   };
 
   const owner = collabData?.owner || space?.owner;
+  const cancelInviteMutation = useMutation({
+    mutationFn: async (inviteId) => {
+      const res = await api.delete(`/api/spaces/${spaceId}/invitations/${inviteId}`);
+      return res.data;
+    },
+    onSuccess: () => {
+      message.success('Invitation cancelled');
+      queryClient.invalidateQueries({ queryKey: ['space-collaborators', spaceId] });
+    },
+    onError: (err) => {
+      message.error(err.response?.data?.error || 'Failed to cancel invitation');
+    },
+  });
+
   const collaborators = collabData?.collaborators || [];
+  const invitations = collabData?.invitations || [];
 
   return (
     <Modal
@@ -416,6 +431,70 @@ export default function ShareAccessModal({
                         )}
                       </div>
                     )}
+                  </div>
+                );
+              })}
+
+              {/* Pending & Rejected Invitations */}
+              {invitations.map((inv) => {
+                const u = inv.user;
+                if (!u) return null;
+                const isPending = inv.status === 'pending';
+                return (
+                  <div
+                    key={inv._id}
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      padding: '8px 10px',
+                      borderRadius: '10px',
+                      border: `1px solid ${isLight ? '#e2e8f0' : 'rgba(255,255,255,0.08)'}`,
+                      background: isLight ? '#f8fafc' : 'rgba(255,255,255,0.02)',
+                      opacity: isPending ? 1 : 0.75,
+                    }}
+                  >
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '10px', minWidth: 0 }}>
+                      <Avatar src={u.avatarUrl} size={32}>
+                        {(u.displayName || u.username || '?')[0].toUpperCase()}
+                      </Avatar>
+                      <div style={{ minWidth: 0 }}>
+                        <div style={{ fontSize: '13px', fontWeight: 600, color: isLight ? '#0f172a' : '#f1f5f9', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                          {u.displayName || u.username}
+                        </div>
+                        <div style={{ fontSize: '11px', color: textMuted }}>
+                          @{u.username} · {inv.role === 'edit' ? 'Edit' : 'View'}
+                        </div>
+                      </div>
+                    </div>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                      <span
+                        style={{
+                          fontSize: '11px',
+                          fontWeight: 600,
+                          padding: '3px 9px',
+                          borderRadius: '999px',
+                          background: isPending
+                            ? (isLight ? 'rgba(245,158,11,0.12)' : 'rgba(245,158,11,0.2)')
+                            : (isLight ? 'rgba(239,68,68,0.1)' : 'rgba(239,68,68,0.18)'),
+                          color: isPending ? '#d97706' : '#ef4444',
+                        }}
+                      >
+                        {isPending ? 'Pending' : 'Rejected'}
+                      </span>
+                      {canInviteCollaborators && (
+                        <Button
+                          size="small"
+                          type="text"
+                          danger
+                          loading={cancelInviteMutation.isPending}
+                          onClick={() => cancelInviteMutation.mutate(inv._id)}
+                          style={{ fontSize: '11px', padding: '0 6px', height: '24px' }}
+                        >
+                          X
+                        </Button>
+                      )}
+                    </div>
                   </div>
                 );
               })}

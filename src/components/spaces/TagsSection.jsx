@@ -55,7 +55,7 @@ const formatDateAgo = (dateString) => {
   return `${months} ${months === 1 ? 'month' : 'months'} ago`;
 };
 
-export default function TagsSection({ space, isLight }) {
+export default function TagsSection({ space, isLight, canEdit = false }) {
   const queryClient = useQueryClient();
   const [searchParams, setSearchParams] = useSearchParams();
   const [selectedTag, setSelectedTag] = useState(null);
@@ -460,8 +460,9 @@ export default function TagsSection({ space, isLight }) {
 
               {/* Action Buttons Group: Edit, Delete, Close */}
               <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                
-                {/* Edit Button */}
+                {canEdit && (
+                  <>
+                    {/* Edit Button */}
                 <Tooltip title="Rename Tag">
                   <button
                     onClick={() => {
@@ -514,6 +515,8 @@ export default function TagsSection({ space, isLight }) {
                     </button>
                   </Tooltip>
                 </Popconfirm>
+                  </>
+                )}
 
                 {/* Close Button */}
                 <Tooltip title="Close Panel">

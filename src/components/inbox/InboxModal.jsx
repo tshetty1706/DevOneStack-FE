@@ -182,7 +182,7 @@ export default function InboxModal({ visible, onClose, onUnreadCountChange }) {
     }
   };
 
-  const handleExecuteClone = async () => {};
+  const handleExecuteClone = async () => { };
 
   const anyToggleOn = allowPublishing || allowCollaborators || allowOthersToClone;
 
@@ -446,6 +446,112 @@ export default function InboxModal({ visible, onClose, onUnreadCountChange }) {
               <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
                 {activeTab === 'requests' &&
                   items.map((req) => {
+                    console.log(req)
+                    if (req.data?.kind === 'collaborator_invite') {
+                      const sender = req.sender || {};
+                      const ownerName = req.data.ownerName || sender.displayName || sender.username || 'Someone';
+                      const ownerUsername = req.data.ownerUsername || sender.username || 'user';
+                      const roleLabel = req.data.role === 'edit' ? 'Edit' : 'View';
+                      const spaceName = req.data.spaceName || 'a Space';
+
+                      return (
+                        <div
+                          key={req._id}
+                          style={{
+                            display: 'flex',
+                            flexDirection: 'column',
+                            gap: '10px',
+                            padding: '14px',
+                            borderRadius: '12px',
+                            background: isLight ? '#f9fafb' : '#0d0d12',
+                            border: `1px solid ${isLight ? '#e5e7eb' : 'rgba(255,255,255,0.04)'}`,
+                            marginBottom: '6px',
+                          }}
+                        >
+                          <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: '12px' }}>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                              <div
+                                onClick={() => setPreviewUsername(ownerUsername)}
+                                style={{
+                                  width: '36px',
+                                  height: '36px',
+                                  borderRadius: '50%',
+                                  background: 'linear-gradient(135deg, #6366f1, #a78bfa)',
+                                  display: 'flex',
+                                  alignItems: 'center',
+                                  justifyContent: 'center',
+                                  fontSize: '13px',
+                                  fontWeight: 700,
+                                  color: '#ffffff',
+                                  cursor: 'pointer',
+                                  flexShrink: 0,
+                                  overflow: 'hidden',
+                                }}
+                              >
+                                {sender.avatarUrl ? (
+                                  <img src={sender.avatarUrl} alt={ownerName} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                                ) : (
+                                  (ownerName[0] || 'U').toUpperCase()
+                                )}
+                              </div>
+                              <div>
+                                <div style={{ fontSize: '13px', color: 'var(--text-color)', lineHeight: 1.45 }}>
+                                  <strong>@{ownerUsername}</strong> has invited you to collaborate on{' '}
+                                  <strong>{spaceName}</strong> with <strong>{roleLabel}</strong> access.
+                                </div>
+                                <div style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '2px' }}>
+                                  {formatCompactTime(req.createdAt)}
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                          <div style={{ display: 'flex', gap: '8px', justifyContent: 'flex-end' }}>
+                            <Button
+                              size="small"
+                              disabled={submittingAction}
+                              onClick={async () => {
+                                try {
+                                  setSubmittingAction(true);
+                                  await inboxApi.respondToRequest(req._id, 'reject');
+                                  message.success('Invitation rejected');
+                                  fetchUnreadCounts();
+                                  fetchTabItems('requests');
+                                } catch (err) {
+                                  message.error(err.response?.data?.error || 'Failed to reject invitation');
+                                } finally {
+                                  setSubmittingAction(false);
+                                }
+                              }}
+                              style={{ borderRadius: '6px' }}
+                            >
+                              Reject
+                            </Button>
+                            <Button
+                              size="small"
+                              type="primary"
+                              disabled={submittingAction}
+                              onClick={async () => {
+                                try {
+                                  setSubmittingAction(true);
+                                  await inboxApi.respondToRequest(req._id, 'accept');
+                                  message.success(`Joined "${spaceName}" with ${roleLabel} access`);
+                                  fetchUnreadCounts();
+                                  fetchTabItems('requests');
+                                } catch (err) {
+                                  message.error(err.response?.data?.error || 'Failed to accept invitation');
+                                } finally {
+                                  setSubmittingAction(false);
+                                }
+                              }}
+                              style={{ borderRadius: '6px', background: '#6366f1', borderColor: '#6366f1' }}
+                            >
+                              Accept
+                            </Button>
+                          </div>
+                        </div>
+                      );
+                    }
+
                     const isReceived = req.isReceived;
                     const requester = req.requester || {};
                     const space = req.space || {};
@@ -514,14 +620,14 @@ export default function InboxModal({ visible, onClose, onUnreadCountChange }) {
                                 req.status === 'accepted'
                                   ? 'rgba(16, 185, 129, 0.12)'
                                   : req.status === 'rejected' || req.status === 'expired'
-                                  ? 'rgba(239, 68, 68, 0.12)'
-                                  : 'rgba(99, 102, 241, 0.12)',
+                                    ? 'rgba(239, 68, 68, 0.12)'
+                                    : 'rgba(99, 102, 241, 0.12)',
                               color:
                                 req.status === 'accepted'
                                   ? '#10b981'
                                   : req.status === 'rejected' || req.status === 'expired'
-                                  ? '#ef4444'
-                                  : 'var(--accent-color)',
+                                    ? '#ef4444'
+                                    : 'var(--accent-color)',
                             }}
                           >
                             {req.status}
@@ -662,7 +768,7 @@ export default function InboxModal({ visible, onClose, onUnreadCountChange }) {
                 {activeTab === 'notifications' &&
                   items.map((notif) => {
                     const actor = notif.sender || notif.actor || {};
-                    const messageText = notif.data?.text || notif.message || notif.title || '';
+                    const messageText = notif.data?.text || notif.data?.message || notif.message || notif.title || '';
                     const isUnread = notif.read !== undefined ? !notif.read : !notif.isRead;
                     const notifType = notif.category || notif.type;
 

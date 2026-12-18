@@ -1106,29 +1106,31 @@ export default function ExplorerSection({
               </h4>
             </div>
 
-            <button
-              type="button"
-              onClick={() => setReadmeEditing(!readmeEditing)}
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '5px',
-                padding: '4px 10px',
-                borderRadius: '6px',
-                border: `1px solid ${cardBorder}`,
-                background: 'transparent',
-                color: textColor,
-                fontSize: '12px',
-                fontWeight: 600,
-                cursor: 'pointer',
-              }}
-            >
-              <RiEditLine size={14} />
-              <span>{readmeEditing ? 'Preview' : 'Edit README'}</span>
-            </button>
+            {canEdit && (
+              <button
+                type="button"
+                onClick={() => setReadmeEditing(!readmeEditing)}
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '5px',
+                  padding: '4px 10px',
+                  borderRadius: '6px',
+                  border: `1px solid ${cardBorder}`,
+                  background: 'transparent',
+                  color: textColor,
+                  fontSize: '12px',
+                  fontWeight: 600,
+                  cursor: 'pointer',
+                }}
+              >
+                <RiEditLine size={14} />
+                <span>{readmeEditing ? 'Preview' : 'Edit README'}</span>
+              </button>
+            )}
           </div>
 
-          {readmeEditing ? (
+          {readmeEditing && canEdit ? (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
               <textarea
                 rows={8}

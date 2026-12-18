@@ -204,8 +204,8 @@ export default function SpaceDashboard() {
     return cId && currentUserId && cId === currentUserId;
   });
   const collabRole = userCollab?.role;
-  const isEditor = Boolean(collabRole === 'editor');
-  const isViewer = Boolean(collabRole === 'viewer');
+  const isEditor = Boolean(collabRole === 'edit' || collabRole === 'editor');
+  const isViewer = Boolean(collabRole === 'view' || collabRole === 'viewer');
   const canEdit = Boolean(isOwner || isEditor);
   const canManage = Boolean(isOwner);
   const currentUserRole = isOwner ? 'owner' : (collabRole || 'visitor');
@@ -293,12 +293,12 @@ export default function SpaceDashboard() {
   }, []);
 
   useEffect(() => {
-    if (import.meta.env.DEV) {
+    if (import.meta.env.DEV && space?.isOwner) {
       api.patch(`/api/spaces/${spaceId}/recount`)
-        .then(r => console.log('Recount result:', r.data.counts))
+        .then(r => console.log(''))
         .catch(err => console.error('Recount error:', err));
     }
-  }, [spaceId]);
+  }, [spaceId, space?.isOwner]);
 
   useEffect(() => {
     const section = searchParams.get('section');
@@ -1042,7 +1042,7 @@ export default function SpaceDashboard() {
                     }}
                   >
                     <RiTeamLine size={14} />
-                    <span className="space-share-btn-text">Collaborators</span>
+                    <span className="space-share-btn-text">Collaborator</span>
                   </button>
                 )}
 
