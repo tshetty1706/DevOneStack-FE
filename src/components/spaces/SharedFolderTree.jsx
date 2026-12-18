@@ -175,10 +175,13 @@ export default function SharedFolderTree({
   // Toggle collapsed folder
   const toggleCollapse = (folderId, e) => {
     e?.stopPropagation();
-    setCollapsedFolders(prev => ({
-      ...prev,
-      [folderId]: !prev[folderId],
-    }));
+    setCollapsedFolders(prev => {
+      const currentlyCollapsed = prev[folderId] === undefined ? true : prev[folderId];
+      return {
+        ...prev,
+        [folderId]: !currentlyCollapsed,
+      };
+    });
   };
 
   // Helper to get subtree counts for deletion confirmation
@@ -411,7 +414,7 @@ export default function SharedFolderTree({
   // ── RENDER TREE NODE ──
   const renderTreeNode = (node) => {
     const isSelected = selectedFolderId === node._id;
-    const isCollapsed = collapsedFolders[node._id];
+    const isCollapsed = collapsedFolders[node._id] === undefined ? true : collapsedFolders[node._id];
     const isDragTarget = dragOverId === node._id;
     const isEditing = editingId === `folder:${node._id}`;
     const folderItems = itemsByFolder.get(node._id) || [];
@@ -526,7 +529,10 @@ export default function SharedFolderTree({
               e.stopPropagation();
               handleDropOnFolder(node._id);
             }}
-            onClick={() => onSelectFolder?.(node._id, node)}
+            onClick={(e) => {
+              toggleCollapse(node._id, e);
+              onSelectFolder?.(node._id, node);
+            }}
             style={{
               display: 'flex',
               alignItems: 'center',

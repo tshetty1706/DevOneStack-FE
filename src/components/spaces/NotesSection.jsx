@@ -6,7 +6,7 @@ import {
   RiCodeSSlashLine, RiCodeBoxLine, RiDoubleQuotesL,
   RiListOrdered, RiListUnordered, RiLink, RiImageLine,
   RiTableLine, RiSeparator, RiCheckLine,
-  RiLoader4Line, RiDeleteBinLine, RiPushpinLine, RiPushpinFill,
+  RiLoader4Line, RiDeleteBinLine, RiPushpinLine, RiPushpinFill, RiCloseLine,
   RiFullscreenLine, RiFullscreenExitLine, RiArrowLeftLine,
   RiUploadCloudLine, RiMenuFoldLine, RiMenuUnfoldLine
 } from 'react-icons/ri';
@@ -853,6 +853,27 @@ export default function NotesSection({
                       </button>
                     </Popconfirm>
                   )}
+
+                  {/* Close Note */}
+                  <Tooltip title="Close file">
+                    <button
+                      type="button"
+                      onClick={() => setSelectedNoteId(null)}
+                      style={{
+                        background: 'transparent',
+                        border: 'none',
+                        color: textMuted,
+                        cursor: 'pointer',
+                        padding: '4px',
+                        display: 'flex',
+                        alignItems: 'center',
+                        borderRadius: '4px',
+                      }}
+                      title="Close file"
+                    >
+                      <RiCloseLine size={18} />
+                    </button>
+                  </Tooltip>
                 </div>
               </div>
 
