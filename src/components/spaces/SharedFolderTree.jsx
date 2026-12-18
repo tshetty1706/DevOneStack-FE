@@ -28,7 +28,8 @@ import {
   RiFolderTransferLine,
   RiAddLine,
   RiEyeLine,
-  RiTeamLine
+  RiTeamLine,
+  RiLink
 } from 'react-icons/ri';
 import { Modal, Input, message, Tooltip, Dropdown } from 'antd';
 import api from '../../api/axios';
@@ -53,10 +54,10 @@ const ITEM_TYPE_META = {
   idea:            { label: 'Idea',          icon: RiSparklingLine,      color: '#a855f7', section: 'learnings' },
   snippet:   { label: 'Snippet',   icon: RiCodeSSlashLine, color: '#818cf8', section: 'snippets' },
   doc:       { label: 'Doc',       icon: RiFileTextLine,   color: '#60a5fa', section: 'docs' },
+  url:       { label: 'URL',       icon: RiLink,           color: '#38bdf8', section: 'docs' },
   prompt:    { label: 'Prompt',    icon: RiRobot2Line,     color: '#f472b6', section: 'prompts' },
   repo:      { label: 'Repo',      icon: RiGitRepositoryLine, color: '#fb923c', section: 'repos' },
   image:     { label: 'Image',     icon: RiImageLine,      color: '#ec4899', section: 'docs' },
-  community: { label: 'Community', icon: RiTeamLine,       color: '#38bdf8', section: 'communities' },
 };
 
 /**
@@ -675,7 +676,7 @@ export default function SharedFolderTree({
 
               {/* Items inside this folder */}
               {folderItems.map(item => {
-                const meta = ITEM_TYPE_META[item.learningType] || ITEM_TYPE_META[item.type] || ITEM_TYPE_META.note;
+                const meta = (item.type === 'learning' && ITEM_TYPE_META[item.learningType]) || ITEM_TYPE_META[item.docType] || ITEM_TYPE_META[item.type] || ITEM_TYPE_META.note;
                 const ItemIcon = meta.icon;
                 const isItemActive = selectedItemId === item._id;
                 const isItemEditing = editingId === `item:${item._id}`;
@@ -1109,7 +1110,7 @@ export default function SharedFolderTree({
 
         {/* Root-level Items (items directly at Space Root) */}
         {(itemsByFolder.get('root') || []).map(item => {
-          const meta = ITEM_TYPE_META[item.learningType] || ITEM_TYPE_META[item.type] || ITEM_TYPE_META.note;
+          const meta = (item.type === 'learning' && ITEM_TYPE_META[item.learningType]) || ITEM_TYPE_META[item.docType] || ITEM_TYPE_META[item.type] || ITEM_TYPE_META.note;
           const ItemIcon = meta.icon;
           const isItemActive = selectedItemId === item._id;
           const isItemEditing = editingId === `item:${item._id}`;

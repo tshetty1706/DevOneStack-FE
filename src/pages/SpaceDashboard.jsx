@@ -50,7 +50,6 @@ const SIDEBAR_ITEMS = [
   { id: 'docs', icon: RiFileTextLine, label: 'Docs' },
   { id: 'repos', icon: RiGitRepositoryLine, label: 'Repos' },
   { id: 'prompts', icon: RiRobot2Line, label: 'Prompts' },
-  { id: 'communities', icon: RiTeamLine, label: 'External Links' },
   { id: 'tags', icon: RiPriceTag3Line, label: 'Tags' },
 ];
 
@@ -266,7 +265,7 @@ export default function SpaceDashboard() {
       return ['overview', 'explorer', ...rest];
     }
     // Backward compatibility fallback for legacy spaces: enable all standard modules
-    return ['overview', 'explorer', 'notes', 'learnings', 'snippets', 'docs', 'repos', 'prompts', 'communities', 'tags'];
+    return ['overview', 'explorer', 'notes', 'learnings', 'snippets', 'docs', 'repos', 'prompts', 'tags'];
   }, [space?.enabledModules]);
 
   const visibleSidebarItems = useMemo(() => {

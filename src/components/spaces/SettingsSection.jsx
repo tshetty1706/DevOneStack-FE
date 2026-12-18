@@ -21,7 +21,7 @@ export default function SettingsSection({ space, isLight, canManage = true }) {
     if (Array.isArray(space?.enabledModules) && space.enabledModules.length > 0) {
       return space.enabledModules;
     }
-    return ['overview', 'explorer', 'notes', 'learnings', 'snippets', 'docs', 'repos', 'prompts', 'communities', 'tags'];
+    return ['overview', 'explorer', 'notes', 'learnings', 'snippets', 'docs', 'repos', 'prompts', 'tags'];
   });
   const [iconKey, setIconKey] = useState(() => {
     const current = space.iconKey || space.icon || 'lucide:folder';
