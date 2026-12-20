@@ -20,6 +20,8 @@ const OAuthCallback = lazy(() => import('./pages/OAuthCallback'));
 import NotFoundPage from './pages/NotFoundPage';
 const ForgotPassword = lazy(() => import('./pages/ForgotPassword'));
 const ResetPassword = lazy(() => import('./pages/ResetPassword'));
+const CommunityPage = lazy(() => import('./pages/CommunityPage'));
+const CommunityPostDetails = lazy(() => import('./pages/CommunityPostDetails'));
 import queryClient from './queryClient';
 
 function PageLoadingFallback() {
@@ -142,6 +144,10 @@ function AppContent() {
             <Route path="/u/:username/profile" element={
               <ProtectedRoute><Profile /></ProtectedRoute>
             } />
+
+            {/* Community Routes */}
+            <Route path="/community" element={<CommunityPage />} />
+            <Route path="/community/posts/:postId" element={<CommunityPostDetails />} />
 
             {/* Automatic URL redirects to authenticated username paths */}
             <Route path="/dashboard" element={<DashboardRedirect />} />
