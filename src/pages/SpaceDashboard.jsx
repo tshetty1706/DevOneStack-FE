@@ -2,7 +2,7 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { Tooltip, message } from 'antd';
+import { Tooltip, Modal, Button, message } from 'antd';
 import { useTheme } from '../context/ThemeContext';
 import { useAuth } from '../context/AuthContext';
 import api from '../api/axios';
@@ -215,12 +215,15 @@ export default function SpaceDashboard() {
   const [showShareModal, setShowShareModal] = useState(false);
   const [isStarring, setIsStarring] = useState(false);
   const [isCloning, setIsCloning] = useState(false);
+  const [cloneConfirmOpen, setCloneConfirmOpen] = useState(false);
 
   const handleToggleStar = async () => {
     if (!user) {
-      message.info('Please log in to star public spaces.');
+      message.info('Please log in to star spaces.');
+      navigate('/login');
       return;
     }
+    if (isStarring) return;
     try {
       setIsStarring(true);
       const res = await api.post(`/api/spaces/${space._id}/star`);
@@ -229,9 +232,11 @@ export default function SpaceDashboard() {
         return {
           ...prev,
           starsCount: res.data.starsCount !== undefined ? res.data.starsCount : (res.data.isStarred ? (prev.starsCount || 0) + 1 : Math.max(0, (prev.starsCount || 1) - 1)),
-          isStarred: res.data.isStarred
+          isStarred: res.data.isStarred,
+          starredBy: res.data.starredBy ?? prev.starredBy,
         };
       });
+      queryClient.invalidateQueries({ queryKey: ['spaces'] });
       message.success(res.data.message || 'Star updated');
     } catch (err) {
       message.error(err.response?.data?.error || 'Failed to update star');
@@ -240,15 +245,24 @@ export default function SpaceDashboard() {
     }
   };
 
-  const handleClonePublicSpace = async () => {
+  const handleClonePublicSpace = () => {
     if (!user) {
       message.info('Please log in to clone spaces.');
+      navigate('/login');
       return;
     }
+    setCloneConfirmOpen(true);
+  };
+
+  const handleConfirmClone = async () => {
+    if (!user || isCloning) return;
     try {
       setIsCloning(true);
       const res = await api.post(`/api/spaces/${space._id}/clone`);
-      message.success('Space cloned successfully to your account!');
+      queryClient.invalidateQueries({ queryKey: ['spaces'] });
+      queryClient.invalidateQueries({ queryKey: ['space', spaceId] });
+      message.success('Space cloned successfully!');
+      setCloneConfirmOpen(false);
       if (res.data?.space?._id) {
         navigate(`/spaces/${res.data.space._id}`);
       }
@@ -1388,6 +1402,113 @@ export default function SpaceDashboard() {
         isLight={isLight}
         onLeftSpace={() => navigate('/dashboard')}
       />
+      <Modal
+        open={cloneConfirmOpen}
+        onCancel={() => { if (!isCloning) setCloneConfirmOpen(false); }}
+        title="Review Clone Permissions"
+        footer={
+          <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px' }}>
+            <Button onClick={() => setCloneConfirmOpen(false)} disabled={isCloning}>
+              Cancel
+            </Button>
+            <Button
+              type="primary"
+              loading={isCloning}
+              onClick={handleConfirmClone}
+              style={{
+                background: isLight ? '#4f46e5' : '#6366f1',
+                borderColor: isLight ? '#4f46e5' : '#6366f1',
+              }}
+            >
+              Clone Space
+            </Button>
+          </div>
+        }
+        destroyOnClose
+      >
+        {(() => {
+          const cp = space?.clonePermissions || {};
+          const canPublish = Boolean(cp.allowPublishing);
+          const canInvite = Boolean(cp.allowCollaborators);
+          const canAllowClone = Boolean(cp.allowOthersToClone);
+          const rows = [
+            {
+              label: 'Publish Space',
+              allowed: canPublish,
+              desc: canPublish
+                ? 'You can make your copy Public or Private.'
+                : 'Your copy will remain Private. You cannot publish it in Community.',
+            },
+            {
+              label: 'Add Collaborators',
+              allowed: canInvite,
+              desc: canInvite
+                ? 'You can invite up to 5 active contributors to your copy.'
+                : 'You cannot invite contributors to your copy.',
+            },
+            {
+              label: 'Allow Others to Clone',
+              allowed: canAllowClone,
+              desc: canAllowClone
+                ? 'You can allow other users to make their own copies of your copy.'
+                : 'Other users cannot clone your copy.',
+            },
+            {
+              label: 'Community Publishing',
+              allowed: canPublish,
+              desc: canPublish
+                ? 'You can publish your copy in Community when it is Public.'
+                : 'Community publishing is disabled for this clone.',
+            },
+          ];
+          return (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', marginTop: '8px' }}>
+              <p style={{ fontSize: '13px', color: isLight ? '#475569' : '#94a3b8', margin: 0 }}>
+                Review the permissions granted by the original owner before cloning this Space.
+              </p>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                {rows.map((row) => (
+                  <div
+                    key={row.label}
+                    style={{
+                      padding: '10px 12px',
+                      borderRadius: '10px',
+                      border: `1px solid ${isLight ? '#e2e8f0' : 'rgba(255,255,255,0.08)'}`,
+                      background: isLight ? '#f8fafc' : 'rgba(255,255,255,0.03)',
+                      display: 'flex',
+                      alignItems: 'flex-start',
+                      justifyContent: 'space-between',
+                      gap: '12px',
+                    }}
+                  >
+                    <div>
+                      <div style={{ fontSize: '13px', fontWeight: 600, color: isLight ? '#0f172a' : '#f1f5f9' }}>
+                        {row.label}
+                      </div>
+                      <div style={{ fontSize: '12px', color: isLight ? '#64748b' : '#94a3b8', marginTop: '2px' }}>
+                        {row.desc}
+                      </div>
+                    </div>
+                    <span
+                      style={{
+                        fontSize: '11px',
+                        fontWeight: 600,
+                        padding: '2px 8px',
+                        borderRadius: '999px',
+                        whiteSpace: 'nowrap',
+                        color: row.allowed ? '#10b981' : '#ef4444',
+                        background: row.allowed ? 'rgba(16,185,129,0.12)' : 'rgba(239,68,68,0.12)',
+                      }}
+                    >
+                      {row.allowed ? 'Allowed' : 'Not Allowed'}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          );
+        })()}
+      </Modal>
     </div>
   );
 }

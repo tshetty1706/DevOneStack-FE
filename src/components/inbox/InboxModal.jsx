@@ -775,7 +775,6 @@ export default function InboxModal({ visible, onClose, onUnreadCountChange }) {
                     return (
                       <div
                         key={notif._id}
-                        onClick={() => handleNotificationClick(notif)}
                         style={{
                           display: 'flex',
                           alignItems: 'center',
@@ -784,7 +783,6 @@ export default function InboxModal({ visible, onClose, onUnreadCountChange }) {
                           padding: '12px 14px',
                           borderBottom: `1px solid ${isLight ? '#f3f4f6' : 'rgba(255,255,255,0.04)'}`,
                           position: 'relative',
-                          cursor: 'pointer',
                           background: isUnread
                             ? (isLight ? 'rgba(99, 102, 241, 0.04)' : 'rgba(99, 102, 241, 0.08)')
                             : 'transparent',

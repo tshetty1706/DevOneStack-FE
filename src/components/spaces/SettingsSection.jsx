@@ -49,11 +49,14 @@ export default function SettingsSection({ space, isLight, canManage = true }) {
   });
   const [activeTab, setActiveTab] = useState('details');
 
+  const isClonedSpace = Boolean(space?.clonedFrom?.spaceId);
+
   const navItems = [
     { id: 'details', label: 'Space Details', icon: RiSettings3Line },
     { id: 'modules', label: 'Active Modules', icon: RiApps2Line },
     { id: 'visibility', label: 'Visibility', icon: RiEyeLine },
     { id: 'clone', label: 'Clone Permissions', icon: RiGitBranchLine },
+    ...(isClonedSpace ? [{ id: 'acknowledgement', label: 'Cloning Acknowledgement', icon: RiInformationLine }] : []),
     { id: 'danger', label: 'Permanent Actions', icon: RiDeleteBinLine, danger: true },
   ];
 
@@ -132,7 +135,7 @@ export default function SettingsSection({ space, isLight, canManage = true }) {
   };
 
   return (
-    <div style={{ maxWidth: '720px', padding: '0' }}>
+    <div style={{ maxWidth: '960px', padding: '0' }}>
       <style>{`
         .space-settings-layout {
           display: flex;
@@ -142,15 +145,11 @@ export default function SettingsSection({ space, isLight, canManage = true }) {
         .space-settings-nav {
           display: flex;
           flex-direction: row;
+          flex-wrap: wrap;
           align-items: center;
           gap: 4px;
-          overflow-x: auto;
           padding-bottom: 6px;
           border-bottom: 1px solid ${isLight ? '#e2e8f0' : 'rgba(255,255,255,0.08)'};
-          scrollbar-width: none;
-        }
-        .space-settings-nav::-webkit-scrollbar {
-          display: none;
         }
         .space-settings-content {
           width: 100%;
@@ -479,8 +478,70 @@ export default function SettingsSection({ space, isLight, canManage = true }) {
               </div>
             )}
 
+            {/* Permissions & Acknowledgement (read-only snapshot for cloned Spaces) */}
+            {activeTab === 'acknowledgement' && isClonedSpace && (
+              <div style={{
+                padding: '16px',
+                borderRadius: '12px',
+                background: isLight ? '#f8fafc' : 'rgba(255,255,255,0.03)',
+                border: `1px solid ${isLight ? '#e2e8f0' : 'rgba(255,255,255,0.08)'}`,
+                display: 'flex',
+                flexDirection: 'column',
+                gap: '12px',
+              }}>
+                <div>
+                  <div style={{ fontSize: '13px', fontWeight: 700, color: isLight ? '#0f172a' : '#f1f5f9', marginBottom: '4px' }}>
+                    Clone Permissions & Acknowledgement
+                  </div>
+                  <div style={{ fontSize: '12px', color: isLight ? '#64748b' : '#94a3b8' }}>
+                    These permanent permissions were captured from the original owner at the moment this Space was cloned.
+                  </div>
+                </div>
+
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', fontSize: '12px', color: isLight ? '#334155' : '#cbd5e1' }}>
+                  <div>
+                    <strong>Original Space Owner:</strong>{' '}
+                    {space?.clonedFrom?.originalOwnerName || space?.clonedFrom?.originalOwnerUsername || 'Unknown'}
+                  </div>
+                  <div>
+                    <strong>Space Owner:</strong>{' '}
+                    {space?.owner?.displayName || space?.owner?.username || 'You'}
+                  </div>
+                  {space?.clonedFrom?.clonedAt && (
+                    <div>
+                      <strong>Cloned On:</strong>{' '}
+                      {new Date(space.clonedFrom.clonedAt).toLocaleString()}
+                    </div>
+                  )}
+                </div>
+
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', paddingTop: '8px', borderTop: `1px solid ${isLight ? '#e2e8f0' : 'rgba(255,255,255,0.08)'}` }}>
+                  {[
+                    { label: 'Publish Space', allowed: Boolean(space?.cloneCapabilities?.canPublish) },
+                    { label: 'Add Collaborators', allowed: Boolean(space?.cloneCapabilities?.canInviteCollaborators) },
+                    { label: 'Allow Others to Clone', allowed: Boolean(space?.cloneCapabilities?.canAllowCloning) },
+                    { label: 'Community Publishing', allowed: Boolean(space?.cloneCapabilities?.canPublish) },
+                  ].map((item) => (
+                    <div key={item.label} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: '12px' }}>
+                      <span style={{ color: isLight ? '#0f172a' : '#f1f5f9', fontWeight: 500 }}>{item.label}</span>
+                      <span style={{
+                        fontSize: '11px',
+                        fontWeight: 600,
+                        padding: '2px 8px',
+                        borderRadius: '999px',
+                        color: item.allowed ? '#10b981' : '#ef4444',
+                        background: item.allowed ? 'rgba(16,185,129,0.12)' : 'rgba(239,68,68,0.12)',
+                      }}>
+                        {item.allowed ? 'Allowed' : 'Not Allowed'}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
             {/* Save button */}
-            {activeTab !== 'danger' && (
+            {activeTab !== 'danger' && activeTab !== 'acknowledgement' && (
               <Button
                 type="primary"
                 onClick={handleSave}
