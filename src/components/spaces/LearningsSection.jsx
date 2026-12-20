@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo, useCallback } from 'react';
+import { useState, useEffect, useMemo, useCallback } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Input, Select, Button, Popconfirm, message, Tooltip, Tag } from 'antd';
 import {
@@ -497,11 +497,11 @@ export default function LearningsSection({
               scrollbarWidth: 'thin'
             }}>
               <div style={{ maxWidth: '780px', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '22px' }}>
-                
+
                 {isEditing ? (
                   /* ── INLINE EDIT MODE ── */
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
-                    
+
                     {/* Category Type & Folder Row */}
                     <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap', alignItems: 'center' }}>
                       <div style={{ flex: '1 1 200px' }}>
@@ -685,11 +685,11 @@ export default function LearningsSection({
                 ) : (
                   /* ── READ / VIEW MODE ── */
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '22px' }}>
-                    
+
                     {/* Type Badge Header */}
                     <div>
                       {(() => {
-                        const config = TYPE_CONFIG[selectedItem.type] || TYPE_CONFIG.learning;
+                        const config = TYPE_CONFIG[selectedItem.learningType] || TYPE_CONFIG[selectedItem.type] || TYPE_CONFIG.learning;
                         return (
                           <span style={{
                             display: 'inline-flex',
@@ -725,22 +725,14 @@ export default function LearningsSection({
 
                     {/* Folder Path */}
                     <div
-                      onClick={() => {
-                        if (onNavigateSection) {
-                          onNavigateSection('explorer', selectedItem._id, selectedItem.folderId);
-                        }
-                      }}
                       style={{
                         fontSize: '12px',
                         color: themeAccent,
-                        cursor: 'pointer',
                         display: 'inline-flex',
                         alignItems: 'center',
                         gap: '5px',
-                        textDecoration: 'underline',
                         fontWeight: 600,
                       }}
-                      title="View in Explorer"
                     >
                       <RiFolderLine size={13} />
                       <span>{selectedItem.folderPath || 'Space Root'}</span>
@@ -789,7 +781,7 @@ export default function LearningsSection({
                         <h4 style={{ fontSize: '11px', textTransform: 'uppercase', color: '#888', letterSpacing: '0.08em', marginBottom: '8px', fontWeight: 700 }}>
                           Code Example
                         </h4>
-                        
+
                         <div style={{
                           borderRadius: '8px',
                           border: `1px solid ${themeBorder}`,

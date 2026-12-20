@@ -117,9 +117,7 @@ export default function ProfileDropdown({ onClose }) {
         ) : (
           <div style={{
             width: '34px', height: '34px', borderRadius: '50%', flexShrink: 0,
-            background: isLight
-              ? 'linear-gradient(135deg, #333333, #666666)'
-              : 'linear-gradient(135deg, #4C4C4C, #999999)',
+            background: 'linear-gradient(135deg, #6366f1, #a78bfa)',
             display: 'flex', alignItems: 'center', justifyContent: 'center',
             fontSize: '12px', fontWeight: 700, color: '#ffffff',
           }}>

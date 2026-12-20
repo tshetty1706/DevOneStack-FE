@@ -2,7 +2,7 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { Tooltip, message } from 'antd';
+import { Tooltip, Modal, Button, message } from 'antd';
 import { useTheme } from '../context/ThemeContext';
 import { useAuth } from '../context/AuthContext';
 import api from '../api/axios';
@@ -28,11 +28,9 @@ import LearningsSection from '../components/spaces/LearningsSection';
 import SnippetsSection from '../components/spaces/SnippetsSection';
 import ReposSection from '../components/spaces/ReposSection';
 import PromptsSection from '../components/spaces/PromptsSection';
-import CommunitiesSection from '../components/spaces/CommunitiesSection';
 import TagsSection from '../components/spaces/TagsSection';
 import SettingsSection from '../components/spaces/SettingsSection';
 import SpaceIcon from '../components/spaces/SpaceIcon';
-import SpaceCollaboratorsModal from '../components/spaces/SpaceCollaboratorsModal';
 import {
   QuickAddNoteModal,
   QuickAddLearningModal,
@@ -42,6 +40,7 @@ import {
   QuickAddPromptModal,
   QuickAddCommunityModal,
 } from '../components/spaces/QuickAddModals';
+import ShareAccessModal from '../components/spaces/ShareAccessModal';
 
 const SIDEBAR_ITEMS = [
   { id: 'overview', icon: RiHome4Line, label: 'Overview', isFixed: true },
@@ -52,7 +51,6 @@ const SIDEBAR_ITEMS = [
   { id: 'docs', icon: RiFileTextLine, label: 'Docs' },
   { id: 'repos', icon: RiGitRepositoryLine, label: 'Repos' },
   { id: 'prompts', icon: RiRobot2Line, label: 'Prompts' },
-  { id: 'communities', icon: RiTeamLine, label: 'External Links' },
   { id: 'tags', icon: RiPriceTag3Line, label: 'Tags' },
 ];
 
@@ -146,18 +144,6 @@ const SECTIONS = {
       canManage={canManage}
     />
   ),
-  communities: ({ space, isLight, highlightId, selectedFolderId, onSelectFolder, onNavigateSection, canEdit, canManage }) => (
-    <CommunitiesSection
-      space={space}
-      isLight={isLight}
-      highlightId={highlightId}
-      selectedFolderId={selectedFolderId}
-      onSelectFolder={onSelectFolder}
-      onNavigateSection={onNavigateSection}
-      canEdit={canEdit}
-      canManage={canManage}
-    />
-  ),
   tags: ({ space, isLight, onNavigateSection, canEdit, canManage }) => (
     <TagsSection space={space} isLight={isLight} onNavigateSection={onNavigateSection} canEdit={canEdit} canManage={canManage} />
   ),
@@ -218,8 +204,8 @@ export default function SpaceDashboard() {
     return cId && currentUserId && cId === currentUserId;
   });
   const collabRole = userCollab?.role;
-  const isEditor = Boolean(collabRole === 'editor');
-  const isViewer = Boolean(collabRole === 'viewer');
+  const isEditor = Boolean(collabRole === 'edit' || collabRole === 'editor');
+  const isViewer = Boolean(collabRole === 'view' || collabRole === 'viewer');
   const canEdit = Boolean(isOwner || isEditor);
   const canManage = Boolean(isOwner);
   const currentUserRole = isOwner ? 'owner' : (collabRole || 'visitor');
@@ -229,12 +215,15 @@ export default function SpaceDashboard() {
   const [showShareModal, setShowShareModal] = useState(false);
   const [isStarring, setIsStarring] = useState(false);
   const [isCloning, setIsCloning] = useState(false);
+  const [cloneConfirmOpen, setCloneConfirmOpen] = useState(false);
 
   const handleToggleStar = async () => {
     if (!user) {
-      message.info('Please log in to star public spaces.');
+      message.info('Please log in to star spaces.');
+      navigate('/login');
       return;
     }
+    if (isStarring) return;
     try {
       setIsStarring(true);
       const res = await api.post(`/api/spaces/${space._id}/star`);
@@ -243,9 +232,11 @@ export default function SpaceDashboard() {
         return {
           ...prev,
           starsCount: res.data.starsCount !== undefined ? res.data.starsCount : (res.data.isStarred ? (prev.starsCount || 0) + 1 : Math.max(0, (prev.starsCount || 1) - 1)),
-          isStarred: res.data.isStarred
+          isStarred: res.data.isStarred,
+          starredBy: res.data.starredBy ?? prev.starredBy,
         };
       });
+      queryClient.invalidateQueries({ queryKey: ['spaces'] });
       message.success(res.data.message || 'Star updated');
     } catch (err) {
       message.error(err.response?.data?.error || 'Failed to update star');
@@ -254,15 +245,24 @@ export default function SpaceDashboard() {
     }
   };
 
-  const handleClonePublicSpace = async () => {
+  const handleClonePublicSpace = () => {
     if (!user) {
       message.info('Please log in to clone spaces.');
+      navigate('/login');
       return;
     }
+    setCloneConfirmOpen(true);
+  };
+
+  const handleConfirmClone = async () => {
+    if (!user || isCloning) return;
     try {
       setIsCloning(true);
-      const res = await api.post(`/api/clone/public/${space._id}`);
-      message.success('Space cloned successfully to your account!');
+      const res = await api.post(`/api/spaces/${space._id}/clone`);
+      queryClient.invalidateQueries({ queryKey: ['spaces'] });
+      queryClient.invalidateQueries({ queryKey: ['space', spaceId] });
+      message.success('Space cloned successfully!');
+      setCloneConfirmOpen(false);
       if (res.data?.space?._id) {
         navigate(`/spaces/${res.data.space._id}`);
       }
@@ -280,7 +280,7 @@ export default function SpaceDashboard() {
       return ['overview', 'explorer', ...rest];
     }
     // Backward compatibility fallback for legacy spaces: enable all standard modules
-    return ['overview', 'explorer', 'notes', 'learnings', 'snippets', 'docs', 'repos', 'prompts', 'communities', 'tags'];
+    return ['overview', 'explorer', 'notes', 'learnings', 'snippets', 'docs', 'repos', 'prompts', 'tags'];
   }, [space?.enabledModules]);
 
   const visibleSidebarItems = useMemo(() => {
@@ -307,12 +307,12 @@ export default function SpaceDashboard() {
   }, []);
 
   useEffect(() => {
-    if (import.meta.env.DEV) {
+    if (import.meta.env.DEV && space?.isOwner) {
       api.patch(`/api/spaces/${spaceId}/recount`)
-        .then(r => console.log('Recount result:', r.data.counts))
+        .then(r => console.log(''))
         .catch(err => console.error('Recount error:', err));
     }
-  }, [spaceId]);
+  }, [spaceId, space?.isOwner]);
 
   useEffect(() => {
     const section = searchParams.get('section');
@@ -352,11 +352,14 @@ export default function SpaceDashboard() {
     if (target === 'notes') setOpenNoteId(id);
     setHighlightId(id);
 
-    // If folderId is passed, use it; otherwise preserve current selectedFolderId
-    const effectiveFolderId = folderId !== null ? folderId : selectedFolderId;
+    // If folderId is passed, use it; when switching to explorer without an explicit folderId, start at root
+    const effectiveFolderId = folderId !== null ? folderId : (target === 'explorer' ? null : selectedFolderId);
     if (folderId !== null) {
       setSelectedFolderId(folderId);
       setHighlightFolderId(folderId);
+    } else if (target === 'explorer') {
+      setSelectedFolderId(null);
+      setHighlightFolderId(null);
     }
     setMobileSidebarOpen(false);
 
@@ -1053,37 +1056,12 @@ export default function SpaceDashboard() {
                     }}
                   >
                     <RiTeamLine size={14} />
-                    <span className="space-share-btn-text">Collaborators</span>
-                  </button>
-                )}
-
-                {/* Star Button for public space */}
-                {space.visibility === 'public' && user && (
-                  <button
-                    type="button"
-                    disabled={isStarring}
-                    onClick={handleToggleStar}
-                    style={{
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: '5px',
-                      padding: '5px 10px',
-                      borderRadius: '8px',
-                      border: `1px solid ${sidebarBrd}`,
-                      background: space.isStarred ? 'rgba(234, 179, 8, 0.1)' : 'transparent',
-                      color: space.isStarred ? '#eab308' : textMuted,
-                      fontSize: '12px',
-                      fontWeight: 600,
-                      cursor: 'pointer',
-                    }}
-                  >
-                    {space.isStarred ? <RiStarFill size={14} /> : <RiStarLine size={14} />}
-                    <span>{space.starsCount || 0}</span>
+                    <span className="space-share-btn-text">Collaborator</span>
                   </button>
                 )}
 
                 {/* Direct Clone Button for public space if allowed */}
-                {space.visibility === 'public' && user && space.allowCloning !== false && (
+                {space.visibility === 'public' && user && !space.isOwner && space.clonePermissions?.allowCloning === true && (
                   <button
                     type="button"
                     disabled={isCloning}
@@ -1416,16 +1394,121 @@ export default function SpaceDashboard() {
           </div>
         )}
       </AnimatePresence>
-
-      {/* Space Collaboration & Access Modal */}
-      {space && (
-        <SpaceCollaboratorsModal
-          space={space}
-          visible={showShareModal}
-          onClose={() => setShowShareModal(false)}
-          onSpaceUpdated={() => queryClient.invalidateQueries(['space', spaceId])}
-        />
-      )}
+      <ShareAccessModal
+        open={showShareModal}
+        onClose={() => setShowShareModal(false)}
+        space={space}
+        currentUser={user}
+        isLight={isLight}
+        onLeftSpace={() => navigate('/dashboard')}
+      />
+      <Modal
+        open={cloneConfirmOpen}
+        onCancel={() => { if (!isCloning) setCloneConfirmOpen(false); }}
+        title="Review Clone Permissions"
+        footer={
+          <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px' }}>
+            <Button onClick={() => setCloneConfirmOpen(false)} disabled={isCloning}>
+              Cancel
+            </Button>
+            <Button
+              type="primary"
+              loading={isCloning}
+              onClick={handleConfirmClone}
+              style={{
+                background: isLight ? '#4f46e5' : '#6366f1',
+                borderColor: isLight ? '#4f46e5' : '#6366f1',
+              }}
+            >
+              Clone Space
+            </Button>
+          </div>
+        }
+        destroyOnClose
+      >
+        {(() => {
+          const cp = space?.clonePermissions || {};
+          const canPublish = Boolean(cp.allowPublishing);
+          const canInvite = Boolean(cp.allowCollaborators);
+          const canAllowClone = Boolean(cp.allowOthersToClone);
+          const rows = [
+            {
+              label: 'Publish Space',
+              allowed: canPublish,
+              desc: canPublish
+                ? 'You can make your copy Public or Private.'
+                : 'Your copy will remain Private. You cannot publish it in Community.',
+            },
+            {
+              label: 'Add Collaborators',
+              allowed: canInvite,
+              desc: canInvite
+                ? 'You can invite up to 5 active contributors to your copy.'
+                : 'You cannot invite contributors to your copy.',
+            },
+            {
+              label: 'Allow Others to Clone',
+              allowed: canAllowClone,
+              desc: canAllowClone
+                ? 'You can allow other users to make their own copies of your copy.'
+                : 'Other users cannot clone your copy.',
+            },
+            {
+              label: 'Community Publishing',
+              allowed: canPublish,
+              desc: canPublish
+                ? 'You can publish your copy in Community when it is Public.'
+                : 'Community publishing is disabled for this clone.',
+            },
+          ];
+          return (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', marginTop: '8px' }}>
+              <p style={{ fontSize: '13px', color: isLight ? '#475569' : '#94a3b8', margin: 0 }}>
+                Review the permissions granted by the original owner before cloning this Space.
+              </p>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                {rows.map((row) => (
+                  <div
+                    key={row.label}
+                    style={{
+                      padding: '10px 12px',
+                      borderRadius: '10px',
+                      border: `1px solid ${isLight ? '#e2e8f0' : 'rgba(255,255,255,0.08)'}`,
+                      background: isLight ? '#f8fafc' : 'rgba(255,255,255,0.03)',
+                      display: 'flex',
+                      alignItems: 'flex-start',
+                      justifyContent: 'space-between',
+                      gap: '12px',
+                    }}
+                  >
+                    <div>
+                      <div style={{ fontSize: '13px', fontWeight: 600, color: isLight ? '#0f172a' : '#f1f5f9' }}>
+                        {row.label}
+                      </div>
+                      <div style={{ fontSize: '12px', color: isLight ? '#64748b' : '#94a3b8', marginTop: '2px' }}>
+                        {row.desc}
+                      </div>
+                    </div>
+                    <span
+                      style={{
+                        fontSize: '11px',
+                        fontWeight: 600,
+                        padding: '2px 8px',
+                        borderRadius: '999px',
+                        whiteSpace: 'nowrap',
+                        color: row.allowed ? '#10b981' : '#ef4444',
+                        background: row.allowed ? 'rgba(16,185,129,0.12)' : 'rgba(239,68,68,0.12)',
+                      }}
+                    >
+                      {row.allowed ? 'Allowed' : 'Not Allowed'}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          );
+        })()}
+      </Modal>
     </div>
   );
 }

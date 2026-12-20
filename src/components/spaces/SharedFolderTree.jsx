@@ -10,6 +10,11 @@ import {
   RiMore2Fill,
   RiStickyNoteLine,
   RiLightbulbLine,
+  RiBugLine,
+  RiErrorWarningLine,
+  RiCheckboxCircleLine,
+  RiQuestionLine,
+  RiSparklingLine,
   RiCodeSSlashLine,
   RiFileTextLine,
   RiRobot2Line,
@@ -23,7 +28,8 @@ import {
   RiFolderTransferLine,
   RiAddLine,
   RiEyeLine,
-  RiTeamLine
+  RiTeamLine,
+  RiLink
 } from 'react-icons/ri';
 import { Modal, Input, message, Tooltip, Dropdown } from 'antd';
 import api from '../../api/axios';
@@ -39,14 +45,19 @@ import {
 } from './QuickAddModals';
 
 const ITEM_TYPE_META = {
-  note:      { label: 'Note',      icon: RiStickyNoteLine, color: '#10b981', section: 'notes' },
-  learning:  { label: 'Learning',  icon: RiLightbulbLine,  color: '#eab308', section: 'learnings' },
+  note:            { label: 'Note',          icon: RiStickyNoteLine,     color: '#10b981', section: 'notes' },
+  learning:        { label: 'Learning',      icon: RiLightbulbLine,      color: '#eab308', section: 'learnings' },
+  fix:             { label: 'Fix',           icon: RiBugLine,            color: '#f87171', section: 'learnings' },
+  gotcha:          { label: 'Gotcha',        icon: RiErrorWarningLine,   color: '#f97316', section: 'learnings' },
+  'best-practice': { label: 'Best Practice', icon: RiCheckboxCircleLine, color: '#10b981', section: 'learnings' },
+  question:        { label: 'Question',      icon: RiQuestionLine,       color: '#0ea5e9', section: 'learnings' },
+  idea:            { label: 'Idea',          icon: RiSparklingLine,      color: '#a855f7', section: 'learnings' },
   snippet:   { label: 'Snippet',   icon: RiCodeSSlashLine, color: '#818cf8', section: 'snippets' },
   doc:       { label: 'Doc',       icon: RiFileTextLine,   color: '#60a5fa', section: 'docs' },
+  url:       { label: 'URL',       icon: RiLink,           color: '#38bdf8', section: 'docs' },
   prompt:    { label: 'Prompt',    icon: RiRobot2Line,     color: '#f472b6', section: 'prompts' },
   repo:      { label: 'Repo',      icon: RiGitRepositoryLine, color: '#fb923c', section: 'repos' },
   image:     { label: 'Image',     icon: RiImageLine,      color: '#ec4899', section: 'docs' },
-  community: { label: 'Community', icon: RiTeamLine,       color: '#38bdf8', section: 'communities' },
 };
 
 /**
@@ -175,10 +186,13 @@ export default function SharedFolderTree({
   // Toggle collapsed folder
   const toggleCollapse = (folderId, e) => {
     e?.stopPropagation();
-    setCollapsedFolders(prev => ({
-      ...prev,
-      [folderId]: !prev[folderId],
-    }));
+    setCollapsedFolders(prev => {
+      const currentlyCollapsed = prev[folderId] === undefined ? true : prev[folderId];
+      return {
+        ...prev,
+        [folderId]: !currentlyCollapsed,
+      };
+    });
   };
 
   // Helper to get subtree counts for deletion confirmation
@@ -411,7 +425,7 @@ export default function SharedFolderTree({
   // ── RENDER TREE NODE ──
   const renderTreeNode = (node) => {
     const isSelected = selectedFolderId === node._id;
-    const isCollapsed = collapsedFolders[node._id];
+    const isCollapsed = collapsedFolders[node._id] === undefined ? true : collapsedFolders[node._id];
     const isDragTarget = dragOverId === node._id;
     const isEditing = editingId === `folder:${node._id}`;
     const folderItems = itemsByFolder.get(node._id) || [];
@@ -526,7 +540,10 @@ export default function SharedFolderTree({
               e.stopPropagation();
               handleDropOnFolder(node._id);
             }}
-            onClick={() => onSelectFolder?.(node._id, node)}
+            onClick={(e) => {
+              toggleCollapse(node._id, e);
+              onSelectFolder?.(node._id, node);
+            }}
             style={{
               display: 'flex',
               alignItems: 'center',
@@ -659,7 +676,7 @@ export default function SharedFolderTree({
 
               {/* Items inside this folder */}
               {folderItems.map(item => {
-                const meta = ITEM_TYPE_META[item.type] || ITEM_TYPE_META.note;
+                const meta = (item.type === 'learning' && ITEM_TYPE_META[item.learningType]) || ITEM_TYPE_META[item.docType] || ITEM_TYPE_META[item.type] || ITEM_TYPE_META.note;
                 const ItemIcon = meta.icon;
                 const isItemActive = selectedItemId === item._id;
                 const isItemEditing = editingId === `item:${item._id}`;
@@ -1093,7 +1110,7 @@ export default function SharedFolderTree({
 
         {/* Root-level Items (items directly at Space Root) */}
         {(itemsByFolder.get('root') || []).map(item => {
-          const meta = ITEM_TYPE_META[item.type] || ITEM_TYPE_META.note;
+          const meta = (item.type === 'learning' && ITEM_TYPE_META[item.learningType]) || ITEM_TYPE_META[item.docType] || ITEM_TYPE_META[item.type] || ITEM_TYPE_META.note;
           const ItemIcon = meta.icon;
           const isItemActive = selectedItemId === item._id;
           const isItemEditing = editingId === `item:${item._id}`;

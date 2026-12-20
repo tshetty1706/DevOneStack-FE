@@ -8,6 +8,8 @@ export const inboxApi = {
     api.post(`/api/inbox/requests/${requestId}/action`, payload).then((r) => r.data),
   handleCollaborationInviteAction: (inviteId, payload) =>
     api.post(`/api/inbox/invitations/${inviteId}/action`, payload).then((r) => r.data),
+  respondToRequest: (requestId, action) =>
+    api.post(`/api/inbox/requests/${requestId}/respond`, { action }).then((r) => r.data),
 };
 
 export default inboxApi;

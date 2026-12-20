@@ -479,6 +479,16 @@ export default function SnippetsSection({
                     />
                   </Popconfirm>
                 )}
+
+                <Tooltip title="Close file">
+                  <Button
+                    type="text"
+                    size="small"
+                    icon={<RiCloseLine size={16} />}
+                    onClick={() => setSelectedId(null)}
+                    style={{ borderRadius: '6px', color: textMuted }}
+                  />
+                </Tooltip>
               </div>
             </div>
 

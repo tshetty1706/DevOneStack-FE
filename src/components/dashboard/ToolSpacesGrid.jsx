@@ -141,26 +141,6 @@ function EditSpaceModal({ space, open, onClose }) {
 
           <div>
             <label style={{ fontSize: '12px', fontWeight: 600, color: 'var(--text-secondary)', display: 'block', marginBottom: '5px' }}>
-              Visibility
-            </label>
-            <select
-              value={visibility}
-              onChange={e => setVisibility(e.target.value)}
-              style={{
-                width: '100%', height: '38px', padding: '0 12px', borderRadius: '8px',
-                border: `1px solid ${isLight ? '#e5e7eb' : 'rgba(255,255,255,0.1)'}`,
-                background: isLight ? '#ffffff' : '#1a1a22',
-                color: 'var(--text-color)', fontSize: '13px', fontFamily: 'var(--font-body)',
-                outline: 'none', boxSizing: 'border-box'
-              }}
-            >
-              <option value="private">Private (Only you & collaborators)</option>
-              <option value="public">Public (Anyone can discover & view)</option>
-            </select>
-          </div>
-
-          <div>
-            <label style={{ fontSize: '12px', fontWeight: 600, color: 'var(--text-secondary)', display: 'block', marginBottom: '5px' }}>
               Tags (comma separated)
             </label>
             <input
@@ -197,7 +177,7 @@ function EditSpaceModal({ space, open, onClose }) {
   );
 }
 
-export default function ToolSpacesGrid({ spaces = [], onAddSpaceClick }) {
+export default function ToolSpacesGrid({ spaces = [], onAddSpaceClick, starredOnly = false }) {
   const { user } = useAuth();
   const { theme } = useTheme();
   const navigate = useNavigate();
@@ -208,30 +188,35 @@ export default function ToolSpacesGrid({ spaces = [], onAddSpaceClick }) {
   const textPrimary = 'var(--text-color)';
 
   const [searchQuery, setSearchQuery] = useState('');
-  const [activeTab, setActiveTab] = useState('all'); // 'all', 'mine', 'shared', 'starred', 'archived'
+  const [activeTab, setActiveTab] = useState('all'); // 'all', 'mine', 'shared'
   const [sortBy, setSortBy] = useState('recent'); // 'recent', 'name', 'stars', 'views'
   const [showSortDropdown, setShowSortDropdown] = useState(false);
   const [editingSpace, setEditingSpace] = useState(null);
 
   const currentUserId = user?._id || user?.id;
 
+  const isActiveCollaborator = (s) => {
+    if (!currentUserId) return false;
+    const ownerId = typeof s.owner === 'object' ? s.owner?._id || s.owner?.id : s.owner;
+    if (!ownerId || ownerId.toString() === currentUserId.toString()) return false;
+    return Array.isArray(s.collaborators) && s.collaborators.some(c => {
+      const collabUserId = typeof c.user === 'object' ? c.user?._id || c.user?.id : c.user;
+      if (!collabUserId || collabUserId.toString() !== currentUserId.toString()) return false;
+      if (c.status && c.status !== 'active' && c.status !== 'accepted') return false;
+      return true;
+    });
+  };
+
   // Tab counts
   const tabCounts = useMemo(() => {
-    const all = spaces.length;
+    const all = spaces.filter(s => !s.isArchived).length;
     const mine = spaces.filter(s => {
       const ownerId = typeof s.owner === 'object' ? s.owner?._id || s.owner?.id : s.owner;
       return (!ownerId || (currentUserId && ownerId.toString() === currentUserId.toString())) && !s.isArchived;
     }).length;
-    const shared = spaces.filter(s => {
-      const ownerId = typeof s.owner === 'object' ? s.owner?._id || s.owner?.id : s.owner;
-      return ownerId && currentUserId && ownerId.toString() !== currentUserId.toString();
-    }).length;
-    const starred = spaces.filter(s => {
-      return s.starredBy && currentUserId && s.starredBy.some(id => (typeof id === 'object' ? id._id || id.id : id)?.toString() === currentUserId.toString());
-    }).length;
-    const archived = spaces.filter(s => s.isArchived).length;
+    const shared = spaces.filter(s => !s.isArchived && isActiveCollaborator(s)).length;
 
-    return { all, mine, shared, starred, archived };
+    return { all, mine, shared };
   }, [spaces, currentUserId]);
 
   // Tab Filter
@@ -244,13 +229,7 @@ export default function ToolSpacesGrid({ spaces = [], onAddSpaceClick }) {
         return isOwner && !s.isArchived;
       }
       if (activeTab === 'shared') {
-        return !isOwner;
-      }
-      if (activeTab === 'starred') {
-        return s.starredBy && currentUserId && s.starredBy.some(id => (typeof id === 'object' ? id._id || id.id : id)?.toString() === currentUserId.toString());
-      }
-      if (activeTab === 'archived') {
-        return s.isArchived;
+        return !s.isArchived && isActiveCollaborator(s);
       }
       // 'all'
       return !s.isArchived;
@@ -387,8 +366,6 @@ export default function ToolSpacesGrid({ spaces = [], onAddSpaceClick }) {
             { id: 'all', label: `All (${tabCounts.all})` },
             { id: 'mine', label: `My Spaces (${tabCounts.mine})` },
             { id: 'shared', label: `Shared (${tabCounts.shared})` },
-            { id: 'starred', label: `Starred (${tabCounts.starred})` },
-            { id: 'archived', label: `Archived (${tabCounts.archived})` },
           ].map(tab => {
             const isActive = activeTab === tab.id;
             return (
@@ -525,6 +502,7 @@ export default function ToolSpacesGrid({ spaces = [], onAddSpaceClick }) {
         ))}
 
         {/* Dashed Create New Space Card matching reference */}
+        {!starredOnly && (
         <motion.div
           onClick={handleCreateSpaceClick}
           initial={{ opacity: 0, y: 16 }}
@@ -573,6 +551,7 @@ export default function ToolSpacesGrid({ spaces = [], onAddSpaceClick }) {
             </p>
           </div>
         </motion.div>
+        )}
       </div>
 
       {/* Edit modal */}

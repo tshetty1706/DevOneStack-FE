@@ -72,16 +72,20 @@ function getActivityIcon(action) {
 }
 
 export default function OverviewSection({ space, isLight, onNavigateSection, canEdit, canManage }) {
-  // Fetch Space-specific activity (limit 5 for Overview) - strictly restricted to owner
   const isOwner = canManage ?? true;
+  const canViewOwnHistory = Boolean(isOwner || canEdit);
+  const [activityScope, setActivityScope] = React.useState('mine');
+
   const { data: activities = [], isLoading: activitiesLoading } = useQuery({
-    queryKey: ['history', 'space', space?._id, 5],
+    queryKey: ['history', 'space', space?._id, activityScope, activityScope === 'mine' ? 5 : 10],
     queryFn: async () => {
-      if (!space?._id || !isOwner) return [];
-      const res = await api.get(`/api/history?spaceId=${space._id}&limit=5`);
+      if (!space?._id || !canViewOwnHistory) return [];
+      const effectiveScope = isOwner ? activityScope : 'mine';
+      const limit = effectiveScope === 'mine' ? 5 : 10;
+      const res = await api.get(`/api/history?spaceId=${space._id}&limit=${limit}&scope=${effectiveScope}`);
       return res.data || [];
     },
-    enabled: !!space?._id && !!isOwner,
+    enabled: !!space?._id && canViewOwnHistory,
   });
 
   const cardBg = 'var(--card-bg)';
@@ -339,8 +343,8 @@ export default function OverviewSection({ space, isLight, onNavigateSection, can
         </div>
       </div>
 
-      {/* ── Recent Activity Feed (Owner Only) ── */}
-      {isOwner && (
+      {/* ── Recent Activity Feed (Owner & Edit Collaborators) ── */}
+      {canViewOwnHistory && (
         <div style={{
           background: cardBg,
           border: `1px solid ${cardBorder}`,
@@ -350,7 +354,7 @@ export default function OverviewSection({ space, isLight, onNavigateSection, can
           flexDirection: 'column',
           gap: '14px',
         }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '10px' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
               <RiTimeLine size={18} style={{ color: accent }} />
               <h2 style={{
@@ -363,10 +367,42 @@ export default function OverviewSection({ space, isLight, onNavigateSection, can
                 Recent Activity
               </h2>
             </div>
-            {activities.length > 0 && (
-              <span style={{ fontSize: '11.5px', color: textMuted, fontWeight: 500 }}>
-                {activities.length} recent update{activities.length === 1 ? '' : 's'}
-              </span>
+            {isOwner && (
+              <div style={{
+                display: 'inline-flex',
+                padding: '3px',
+                borderRadius: '8px',
+                background: isLight ? '#f1f5f9' : 'rgba(255,255,255,0.05)',
+                border: `1px solid ${cardBorder}`,
+                gap: '2px',
+              }}>
+                {[
+                  { id: 'mine', label: 'My Recent History' },
+                  { id: 'collaborators', label: "Collaborators' Activity" },
+                ].map((tab) => {
+                  const active = activityScope === tab.id;
+                  return (
+                    <button
+                      key={tab.id}
+                      type="button"
+                      onClick={() => setActivityScope(tab.id)}
+                      style={{
+                        padding: '4px 10px',
+                        borderRadius: '6px',
+                        border: 'none',
+                        fontSize: '12px',
+                        fontWeight: active ? 600 : 500,
+                        cursor: 'pointer',
+                        background: active ? (isLight ? '#ffffff' : '#6366f1') : 'transparent',
+                        color: active ? (isLight ? '#0f172a' : '#ffffff') : textMuted,
+                        boxShadow: active && isLight ? '0 1px 2px rgba(0,0,0,0.08)' : 'none',
+                      }}
+                    >
+                      {tab.label}
+                    </button>
+                  );
+                })}
+              </div>
             )}
           </div>
 

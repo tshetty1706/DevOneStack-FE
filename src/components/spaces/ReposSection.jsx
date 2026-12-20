@@ -4,7 +4,7 @@ import { Input, Select, Button, Popconfirm, Tag, message, Tooltip } from 'antd';
 import {
   RiAddLine, RiGithubLine, RiGitlabLine, RiLink, RiDeleteBinLine,
   RiFolderLine, RiFolderTransferLine, RiMenuUnfoldLine,
-  RiEditLine, RiSaveLine, RiExternalLinkLine, RiGitRepositoryLine
+  RiEditLine, RiSaveLine, RiExternalLinkLine, RiGitRepositoryLine, RiCloseLine
 } from 'react-icons/ri';
 import { SiBitbucket } from 'react-icons/si';
 import api from '../../api/axios';
@@ -451,6 +451,17 @@ export default function ReposSection({
                     />
                   </Popconfirm>
                 )}
+
+                {/* Close Button */}
+                <Tooltip title="Close">
+                  <Button
+                    type="text"
+                    size="small"
+                    icon={<RiCloseLine size={16} />}
+                    onClick={() => setSelectedId(null)}
+                    style={{ borderRadius: '6px', color: textMuted }}
+                  />
+                </Tooltip>
               </div>
             </div>
 

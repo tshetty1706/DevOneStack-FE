@@ -71,12 +71,6 @@ export const ALL_MODULES = [
     description: 'AI prompts, templates, and engineering queries',
   },
   {
-    id: 'communities',
-    label: 'Communities',
-    icon: RiTeamLine,
-    description: 'Discussion forums, Discord/Reddit channels, and groups',
-  },
-  {
     id: 'tags',
     label: 'Tags',
     icon: RiPriceTag3Line,

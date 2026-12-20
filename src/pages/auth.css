@@ -99,21 +99,22 @@
 
 .auth-layout-grid {
   width: 100%;
-  max-width: 1300px;
+  max-width: 1060px;
   display: grid;
-  grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.92fr);
-  gap: clamp(32px, 4.5vw, 68px);
+  grid-template-columns: minmax(0, 468px) minmax(0, 378px);
+  justify-content: center;
+  gap: clamp(48px, 7.5vw, 112px);
   align-items: center;
   margin: 0 auto;
 }
 
 /* --------------------------------------------------------------------------
-   3. Left Column: Hero & Workspace Visual Section (Enlarged)
+   3. Left Column: Hero & Workspace Visual Section
    -------------------------------------------------------------------------- */
 .auth-hero-container {
   display: flex;
   flex-direction: column;
-  padding-right: clamp(8px, 1.5vw, 24px);
+  padding-right: 0;
   min-width: 0;
 }
 
@@ -152,12 +153,12 @@
 /* Hero Typography */
 .auth-hero-title {
   font-family: var(--font-display, 'Outfit', sans-serif);
-  font-size: clamp(34px, 4.4vw, 52px);
-  font-weight: 800;
+  font-size: clamp(32px, 3.2vw, 40px);
+  font-weight: 700;
   line-height: 1.12;
   letter-spacing: -0.03em;
   color: var(--text-color, #f1f5f9);
-  margin-bottom: clamp(8px, 1.4vh, 16px);
+  margin-bottom: clamp(10px, 1.4vh, 14px);
 }
 
 .auth-hero-gradient {
@@ -168,19 +169,20 @@
 }
 
 .auth-hero-subtitle {
-  font-size: clamp(14px, 1.8vh, 16.5px);
-  line-height: 1.6;
+  font-family: var(--font-body, 'Plus Jakarta Sans', sans-serif);
+  font-size: 14px;
+  line-height: 1.55;
   color: var(--text-secondary, #94a3b8);
-  max-width: 500px;
-  margin-bottom: clamp(16px, 2.5vh, 30px);
+  max-width: 390px;
+  margin-bottom: clamp(18px, 2.5vh, 26px);
 }
 
-/* Visual Mockup Container (Enlarged) */
+/* Visual Mockup Container */
 .auth-hero-visual-wrapper {
   position: relative;
   width: 100%;
-  max-width: 540px;
-  margin-top: 14px;
+  max-width: 468px;
+  margin-top: 10px;
 }
 
 /* Annotations & Curved Arrows */
@@ -195,8 +197,8 @@
 }
 
 .auth-hero-annotation.login-annotation {
-  top: -34px;
-  right: 28px;
+  top: -26px;
+  right: 16px;
   flex-direction: row;
   align-items: center;
 }
@@ -209,11 +211,12 @@
 }
 
 .annotation-text {
-  font-family: 'Comic Sans MS', 'Caveat', cursive, sans-serif;
-  font-size: 14.5px;
-  color: #a5b4fc;
+  font-family: var(--font-body, 'Plus Jakarta Sans', sans-serif);
+  font-size: 11.5px;
+  font-style: italic;
+  color: #818cf8;
   letter-spacing: 0.01em;
-  text-shadow: 0 0 12px rgba(99, 102, 241, 0.35);
+  text-shadow: 0 0 10px rgba(99, 102, 241, 0.25);
 }
 
 .annotation-arrow {
@@ -746,13 +749,13 @@
 
 .auth-glass-card {
   width: 100%;
-  max-width: 430px;
+  max-width: 378px;
   background: rgba(12, 13, 20, 0.88);
   backdrop-filter: blur(28px);
   -webkit-backdrop-filter: blur(28px);
   border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 18px;
-  padding: clamp(22px, 2.8vh, 32px) clamp(22px, 2.6vw, 30px);
+  border-radius: 16px;
+  padding: 26px;
   box-shadow: 
     0 20px 50px rgba(0, 0, 0, 0.75),
     0 0 35px rgba(99, 102, 241, 0.08),
@@ -829,20 +832,20 @@
 /* Card Header Typography */
 .auth-card-title {
   font-family: var(--font-display, 'Outfit', sans-serif);
-  font-size: clamp(21px, 2.5vh, 24px);
+  font-size: 18px;
   font-weight: 700;
   color: #f8fafc;
   text-align: left;
   letter-spacing: -0.02em;
-  margin-bottom: clamp(3px, 0.6vh, 6px);
+  margin-bottom: 4px;
 }
 
 .auth-card-subtitle {
-  font-size: clamp(12.5px, 1.4vh, 13.5px);
+  font-size: 12px;
   color: #8e8e93;
   line-height: 1.45;
   text-align: left;
-  margin-bottom: clamp(12px, 1.8vh, 18px);
+  margin-bottom: 16px;
 }
 
 .auth-card-subtitle a,

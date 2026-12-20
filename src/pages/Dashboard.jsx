@@ -13,10 +13,9 @@ import PinnedResources from '../components/dashboard/PinnedResources';
 import CommandPalette from '../components/dashboard/CommandPalette';
 import { useSpaces } from '../hooks/useSpaces';
 import ToolSpacesGrid from '../components/dashboard/ToolSpacesGrid';
-import CommunityPostCard from '../components/community/CommunityPostCard';
+import StarredStacksSection from '../components/dashboard/StarredStacksSection';
 import ErrorBoundary from '../components/common/ErrorBoundary';
 import DashboardSidebar from '../components/dashboard/DashboardSidebar';
-import { communityApi } from '../api/communityApi';
 import { spacesApi } from '../api/spacesApi';
 import {
   RiAddLine,
@@ -47,16 +46,6 @@ function DashboardContent() {
     queryKey: ['spaces', user?._id || 'guest', 'starred'],
     queryFn: () => spacesApi.getSpaces({ tab: 'starred' }),
     enabled: activeView === 'starred' && !!user,
-  });
-
-  // Query for User's Community Posts
-  const {
-    data: myPostsData,
-    isLoading: myPostsLoading,
-  } = useQuery({
-    queryKey: ['community', 'my-posts', user?._id || 'guest', myPostsPage],
-    queryFn: () => communityApi.getMyPosts({ page: myPostsPage, limit: 10 }),
-    enabled: activeView === 'my-posts' && !!user,
   });
 
   const isLight = theme === 'light';
@@ -258,88 +247,7 @@ function DashboardContent() {
               )}
             </div>
           ) : activeView === 'starred' ? (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '24px', width: '100%' }}>
-              {/* Starred Stacks Header */}
-              <div style={{
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                flexWrap: 'wrap',
-                gap: '16px',
-              }}>
-                <div>
-                  <h1 style={{
-                    fontSize: 'clamp(20px, 3vw, 24px)',
-                    fontWeight: 700,
-                    fontFamily: 'var(--font-display)',
-                    margin: '0 0 4px',
-                    color: isLight ? '#16161a' : '#ffffff',
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '10px',
-                  }}>
-                    <RiStarFill size={22} color="#f59e0b" />
-                    <span>Starred Stacks</span>
-                  </h1>
-                  <p style={{ fontSize: '13px', color: textMuted, margin: 0 }}>
-                    Quick access to public spaces you've starred across the community.
-                  </p>
-                </div>
-
-                <Button
-                  icon={<RiCompassLine size={16} />}
-                  onClick={() => navigate('/community')}
-                  style={{
-                    borderRadius: '8px',
-                    fontWeight: 600,
-                  }}
-                >
-                  Discover More Spaces
-                </Button>
-              </div>
-
-              {/* Starred Grid or Empty State */}
-              {starredLoading ? (
-                <div style={{ color: textMuted, fontSize: '14px', padding: '60px 0', textAlign: 'center' }}>
-                  <Spin size="large" />
-                </div>
-              ) : starredSpaces.length === 0 ? (
-                <div style={{
-                  background: isLight ? '#ffffff' : '#111218',
-                  border: `1px solid ${isLight ? '#e2e8f0' : 'rgba(255, 255, 255, 0.08)'}`,
-                  borderRadius: '16px',
-                  padding: '60px 24px',
-                  textAlign: 'center',
-                }}>
-                  <Empty
-                    description={
-                      <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', alignItems: 'center' }}>
-                        <span style={{ color: 'var(--text-color)', fontWeight: 600, fontSize: '15px' }}>
-                          No Starred Stacks yet
-                        </span>
-                        <span style={{ color: textMuted, fontSize: '13px', maxWidth: '400px' }}>
-                          Star public spaces you find interesting in the Community or Discover tab to quickly find them here.
-                        </span>
-                      </div>
-                    }
-                  >
-                    <Button
-                      type="primary"
-                      icon={<RiCompassLine size={16} />}
-                      onClick={() => navigate('/community')}
-                      style={{ marginTop: '12px', borderRadius: '8px' }}
-                    >
-                      Explore Community
-                    </Button>
-                  </Empty>
-                </div>
-              ) : (
-                <ToolSpacesGrid
-                  spaces={starredSpaces}
-                  onAddSpaceClick={handleNavigateCreateSpace}
-                />
-              )}
-            </div>
+            <StarredStacksSection />
           ) : activeView === 'my-posts' ? (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '24px', width: '100%', maxWidth: '900px' }}>
               {/* My Posts Header */}
@@ -419,16 +327,6 @@ function DashboardContent() {
                 </div>
               ) : (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-                  {myPostsData.posts.map((post) => (
-                    <ErrorBoundary key={post._id}>
-                      <CommunityPostCard
-                        post={post}
-                        onPostDeleted={handlePostDeleted}
-                        onPostUpdated={handlePostUpdated}
-                        onFollowChange={() => {}}
-                      />
-                    </ErrorBoundary>
-                  ))}
 
                   {/* Pagination */}
                   {myPostsData.total > 10 && (

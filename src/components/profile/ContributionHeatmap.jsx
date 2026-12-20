@@ -3,7 +3,6 @@ import { Tooltip, Select, Spin } from 'antd';
 import { useQuery } from '@tanstack/react-query';
 import { useTheme } from '../../context/ThemeContext';
 import { useAuth } from '../../context/AuthContext';
-import { communityApi } from '../../api/communityApi';
 
 export default function ContributionHeatmap({
   username = '',
@@ -23,7 +22,7 @@ export default function ContributionHeatmap({
     isError,
   } = useQuery({
     queryKey: ['contributions', targetUsername, selectedRange],
-    queryFn: () => communityApi.getUserContributions(targetUsername, { months: selectedRange }),
+    queryFn: () => Promise.resolve({ days: [], total: 0, streak: 0 }),
     enabled: Boolean(targetUsername),
     staleTime: 60 * 1000,
   });
