@@ -6,6 +6,7 @@ import { useAuth } from '../../context/AuthContext';
 import { useQueryClient } from '@tanstack/react-query';
 import { message } from 'antd';
 import api from '../../api/axios';
+import StarListModal from './StarListModal';
 import SpaceThumbnail from '../common/SpaceThumbnail';
 import { spaceKeys } from '../../hooks/useSpaces';
 import {
@@ -41,6 +42,11 @@ export default function ToolSpaceCard({
   customValues = null
 }) {
   const { user } = useAuth();
+  const isOwner = Boolean(
+    user?._id &&
+    space?.owner &&
+    (space.owner._id || space.owner).toString() === user._id.toString()
+  );
   const { theme } = useTheme();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
@@ -72,6 +78,7 @@ export default function ToolSpaceCard({
   const [isStarred, setIsStarred] = useState(isInitiallyStarred);
   const [starsCount, setStarsCount] = useState(data.starsCount || 0);
   const [starLoading, setStarLoading] = useState(false);
+  const [starListModalOpen, setStarListModalOpen] = useState(false);
   const [showDropdown, setShowDropdown] = useState(false);
   const [imgError, setImgError] = useState(false);
 
@@ -130,6 +137,10 @@ export default function ToolSpaceCard({
     try {
       await api.post(`/api/spaces/${spaceId}/star`);
       queryClient.invalidateQueries({ queryKey: ['spaces'] });
+      queryClient.invalidateQueries({ queryKey: ['starred-stacks'] });
+      if (!previousStarred) {
+        setStarListModalOpen(true);
+      }
     } catch (err) {
       // Rollback on error
       setIsStarred(previousStarred);
@@ -363,7 +374,8 @@ export default function ToolSpaceCard({
             style={{ display: 'flex', alignItems: 'center', gap: '6px', position: 'relative', pointerEvents: 'auto' }}
             onClick={e => e.stopPropagation()}
           >
-            {/* Star Button */}
+            {/* Star Button (Public Spaces only) */}
+            {data.visibility === 'public' && (
             <button
               type="button"
               onClick={handleToggleStar}
@@ -400,6 +412,7 @@ export default function ToolSpaceCard({
             >
               {isStarred ? <RiStarFill size={16} /> : <RiStarLine size={16} />}
             </button>
+            )}
 
             {/* More Options Dropdown */}
             {!isPreview && (
@@ -492,7 +505,7 @@ export default function ToolSpaceCard({
                         Open Space
                       </button>
 
-                      {onEditClick && (
+                      {onEditClick && isOwner && (
                         <button
                           type="button"
                           onClick={(e) => {
@@ -524,37 +537,41 @@ export default function ToolSpaceCard({
                         </button>
                       )}
 
-                      <div style={{ height: '1px', background: isLight ? '#f1f5f9' : 'rgba(255,255,255,0.06)', margin: '4px 0' }} />
+                      {isOwner && (
+                        <>
+                          <div style={{ height: '1px', background: isLight ? '#f1f5f9' : 'rgba(255,255,255,0.06)', margin: '4px 0' }} />
 
-                      <button
-                        type="button"
-                        onClick={handleDeleteSpace}
-                        disabled={isDeletingSpace}
-                        style={{
-                          display: 'flex',
-                          alignItems: 'center',
-                          gap: '8px',
-                          width: '100%',
-                          padding: '8px 10px',
-                          border: 'none',
-                          background: 'transparent',
-                          color: '#ef4444',
-                          fontSize: '12.5px',
-                          fontWeight: 500,
-                          borderRadius: '6px',
-                          cursor: isDeletingSpace ? 'not-allowed' : 'pointer',
-                          opacity: isDeletingSpace ? 0.6 : 1,
-                          textAlign: 'left',
-                          fontFamily: 'var(--font-body)',
-                        }}
-                        onMouseEnter={e => {
-                          if (!isDeletingSpace) e.currentTarget.style.background = isLight ? 'rgba(239, 68, 68, 0.06)' : 'rgba(239, 68, 68, 0.1)';
-                        }}
-                        onMouseLeave={e => e.currentTarget.style.background = 'transparent'}
-                      >
-                        <RiDeleteBinLine size={14} />
-                        {isDeletingSpace ? 'Deleting...' : 'Delete Space'}
-                      </button>
+                          <button
+                            type="button"
+                            onClick={handleDeleteSpace}
+                            disabled={isDeletingSpace}
+                            style={{
+                              display: 'flex',
+                              alignItems: 'center',
+                              gap: '8px',
+                              width: '100%',
+                              padding: '8px 10px',
+                              border: 'none',
+                              background: 'transparent',
+                              color: '#ef4444',
+                              fontSize: '12.5px',
+                              fontWeight: 500,
+                              borderRadius: '6px',
+                              cursor: isDeletingSpace ? 'not-allowed' : 'pointer',
+                              opacity: isDeletingSpace ? 0.6 : 1,
+                              textAlign: 'left',
+                              fontFamily: 'var(--font-body)',
+                            }}
+                            onMouseEnter={e => {
+                              if (!isDeletingSpace) e.currentTarget.style.background = isLight ? 'rgba(239, 68, 68, 0.06)' : 'rgba(239, 68, 68, 0.1)';
+                            }}
+                            onMouseLeave={e => e.currentTarget.style.background = 'transparent'}
+                          >
+                            <RiDeleteBinLine size={14} />
+                            {isDeletingSpace ? 'Deleting...' : 'Delete Space'}
+                          </button>
+                        </>
+                      )}
                     </div>
                   </>
                 )}
@@ -735,6 +752,13 @@ export default function ToolSpaceCard({
           )}
         </div>
       </div>
+      {starListModalOpen && (
+        <StarListModal
+          open={starListModalOpen}
+          onClose={() => setStarListModalOpen(false)}
+          space={data}
+        />
+      )}
     </motion.div>
   );
 }

@@ -212,7 +212,7 @@ export default function ShareAccessModal({
                 </Button>
               </div>
 
-              {dropdownOpen && (suggestions.length > 0 || searching) && (
+              {dropdownOpen && (suggestions.length > 0 || searching || searchText.trim().length > 0) && (
                 <div
                   style={{
                     position: 'absolute',
@@ -232,6 +232,10 @@ export default function ShareAccessModal({
                   {searching ? (
                     <div style={{ padding: '12px', textAlign: 'center' }}>
                       <Spin size="small" />
+                    </div>
+                  ) : suggestions.length === 0 ? (
+                    <div style={{ padding: '10px 12px', fontSize: '12px', color: textMuted, textAlign: 'center' }}>
+                      User not found
                     </div>
                   ) : (
                     suggestions.map((u) => (

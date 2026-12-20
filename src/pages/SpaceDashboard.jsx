@@ -1046,31 +1046,6 @@ export default function SpaceDashboard() {
                   </button>
                 )}
 
-                {/* Star Button for public space */}
-                {space.visibility === 'public' && user && (
-                  <button
-                    type="button"
-                    disabled={isStarring}
-                    onClick={handleToggleStar}
-                    style={{
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: '5px',
-                      padding: '5px 10px',
-                      borderRadius: '8px',
-                      border: `1px solid ${sidebarBrd}`,
-                      background: space.isStarred ? 'rgba(234, 179, 8, 0.1)' : 'transparent',
-                      color: space.isStarred ? '#eab308' : textMuted,
-                      fontSize: '12px',
-                      fontWeight: 600,
-                      cursor: 'pointer',
-                    }}
-                  >
-                    {space.isStarred ? <RiStarFill size={14} /> : <RiStarLine size={14} />}
-                    <span>{space.starsCount || 0}</span>
-                  </button>
-                )}
-
                 {/* Direct Clone Button for public space if allowed */}
                 {space.visibility === 'public' && user && !space.isOwner && space.clonePermissions?.allowCloning === true && (
                   <button
