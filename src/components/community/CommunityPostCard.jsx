@@ -36,7 +36,7 @@ export function renderContentWithMentions(text) {
       return (
         <Link
           key={i}
-          to={`/u/${encodeURIComponent(username)}/profile`}
+          to={`/community/users/${encodeURIComponent(username)}`}
           onClick={(e) => e.stopPropagation()}
           style={{ color: '#818cf8', fontWeight: 600, textDecoration: 'none' }}
         >
@@ -291,13 +291,15 @@ export default function CommunityPostCard({
             </div>
           )}
           <Link
-            to={`/u/${encodeURIComponent(author.username || 'user')}/profile`}
+            to={`/community/users/${encodeURIComponent(author.username || 'user')}`}
             onClick={(e) => e.stopPropagation()}
             style={{ color: '#818cf8', fontWeight: 600, textDecoration: 'none' }}
           >
             @{author.username || 'user'}
           </Link>
-          <span style={{ color: isLight ? '#64748b' : '#94a3b8' }}>· {formatRelative(post.createdAt)}</span>
+          <span style={{ color: isLight ? '#64748b' : '#94a3b8' }}>
+            · {formatRelative(post.createdAt)}{post.isEdited ? ' · (edited)' : ''}
+          </span>
           {(() => {
             const ts = TYPE_STYLES[post.type] || TYPE_STYLES.discussion;
             return (

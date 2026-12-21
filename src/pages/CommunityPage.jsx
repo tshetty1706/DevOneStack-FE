@@ -7,7 +7,7 @@ import { useTheme } from '../context/ThemeContext';
 import { useAuth } from '../context/AuthContext';
 import { communityApi } from '../api/communityApi';
 import api from '../api/axios';
-import CommunityPostCard from '../components/community/CommunityPostCard';
+import CommunityPostCard, { formatRelative, renderContentWithMentions } from '../components/community/CommunityPostCard';
 import CommunitySidebar from '../components/community/CommunitySidebar';
 import PostComposer from '../components/community/PostComposer';
 
@@ -15,6 +15,7 @@ const TABS = [
   { key: 'feed', label: 'Community Feed' },
   { key: 'saved', label: 'Saved & Voted' },
   { key: 'mine', label: 'My Posts' },
+  { key: 'replies', label: 'Replies' },
 ];
 
 export default function CommunityPage() {
@@ -55,6 +56,12 @@ export default function CommunityPage() {
     enabled: Boolean(user && activeTab === 'mine'),
   });
 
+  const { data: myRepliesData, isLoading: myRepliesLoading } = useQuery({
+    queryKey: ['community-my-replies'],
+    queryFn: () => communityApi.getMyReplies(),
+    enabled: Boolean(user && activeTab === 'replies'),
+  });
+
   const { data: popularData } = useQuery({
     queryKey: ['community-popular-spaces'],
     queryFn: () => communityApi.getPopularSpaces(10),
@@ -70,6 +77,7 @@ export default function CommunityPage() {
     queryClient.invalidateQueries({ queryKey: ['community-saved'] });
     queryClient.invalidateQueries({ queryKey: ['community-voted'] });
     queryClient.invalidateQueries({ queryKey: ['community-my-posts'] });
+    queryClient.invalidateQueries({ queryKey: ['community-my-replies'] });
     queryClient.invalidateQueries({ queryKey: ['community-trending-topics'] });
   };
 
@@ -326,8 +334,74 @@ export default function CommunityPage() {
             </div>
           )}
 
-          {/* Post List */}
-          {isLoading ? (
+          {/* Post List or My Replies List */}
+          {activeTab === 'replies' ? (
+            myRepliesLoading ? (
+              <div style={{ display: 'flex', justifyContent: 'center', padding: '48px 0' }}>
+                <Spin />
+              </div>
+            ) : !(myRepliesData?.replies?.length) ? (
+              <div style={{ padding: '48px 0' }}>
+                <Empty description="You haven't replied to any posts yet." />
+              </div>
+            ) : (
+              myRepliesData.replies.map((reply) => {
+                const post = reply.postId;
+                const parentAuthor = reply.parentReplyId?.authorId?.username;
+                const author = reply.authorId || user || {};
+                return (
+                  <article
+                    key={reply._id}
+                    onClick={() => navigate(`/community/posts/${post._id}?replyId=${reply._id}`)}
+                    style={{
+                      background: isLight ? '#ffffff' : '#0f0f17',
+                      border: `1px solid ${isLight ? '#e2e8f0' : 'rgba(255,255,255,0.08)'}`,
+                      borderRadius: '14px',
+                      padding: '14px 18px',
+                      cursor: 'pointer',
+                      display: 'flex',
+                      flexDirection: 'column',
+                      gap: '8px',
+                    }}
+                  >
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '12px', color: isLight ? '#64748b' : '#94a3b8', flexWrap: 'wrap' }}>
+                      {author.avatarUrl ? (
+                        <img src={author.avatarUrl} alt={author.username} style={{ width: '22px', height: '22px', borderRadius: '50%', objectFit: 'cover' }} />
+                      ) : (
+                        <div style={{
+                          width: '22px',
+                          height: '22px',
+                          borderRadius: '50%',
+                          background: 'rgba(99,102,241,0.2)',
+                          color: '#818cf8',
+                          fontSize: '10.5px',
+                          fontWeight: 700,
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                        }}>
+                          {(author.displayName || author.username || 'U')[0].toUpperCase()}
+                        </div>
+                      )}
+                      <span style={{ color: '#818cf8', fontWeight: 600 }}>@{author.username}</span>
+                      <span>· {formatRelative(reply.createdAt)}{reply.isEdited ? ' · (edited)' : ''}</span>
+                    </div>
+
+                    <div style={{ fontSize: '12px', color: isLight ? '#64748b' : '#94a3b8' }}>
+                      {parentAuthor ? (
+                        <>Replying to <span style={{ color: '#818cf8' }}>@{parentAuthor}</span> · </>
+                      ) : null}
+                      On post: <strong style={{ color: isLight ? '#0f172a' : '#f1f5f9' }}>{post.title || 'Community post'}</strong>
+                    </div>
+
+                    <p style={{ margin: 0, fontSize: '13.5px', color: isLight ? '#334155' : '#cbd5e1', lineHeight: 1.5, whiteSpace: 'pre-wrap' }}>
+                      {renderContentWithMentions(reply.content)}
+                    </p>
+                  </article>
+                );
+              })
+            )
+          ) : isLoading ? (
             <div style={{ display: 'flex', justifyContent: 'center', padding: '48px 0' }}>
               <Spin />
             </div>

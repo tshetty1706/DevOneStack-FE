@@ -22,6 +22,7 @@ const ForgotPassword = lazy(() => import('./pages/ForgotPassword'));
 const ResetPassword = lazy(() => import('./pages/ResetPassword'));
 const CommunityPage = lazy(() => import('./pages/CommunityPage'));
 const CommunityPostDetails = lazy(() => import('./pages/CommunityPostDetails'));
+const PublicProfilePage = lazy(() => import('./pages/PublicProfilePage'));
 import queryClient from './queryClient';
 
 function PageLoadingFallback() {
@@ -148,6 +149,7 @@ function AppContent() {
             {/* Community Routes */}
             <Route path="/community" element={<CommunityPage />} />
             <Route path="/community/posts/:postId" element={<CommunityPostDetails />} />
+            <Route path="/community/users/:username" element={<PublicProfilePage />} />
 
             {/* Automatic URL redirects to authenticated username paths */}
             <Route path="/dashboard" element={<DashboardRedirect />} />

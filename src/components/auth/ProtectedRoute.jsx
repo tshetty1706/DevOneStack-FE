@@ -44,14 +44,17 @@ export default function ProtectedRoute({ children }) {
     return <Navigate to="/login" replace />;
   }
 
+  const currentUsername = typeof user?.username === 'string' ? user.username : '';
+  const routeUsername = typeof username === 'string' ? decodeURIComponent(username) : '';
+
   // If a spaceId is present in URL but the username prefix belongs to another user (e.g. shared space link),
   // redirect seamlessly to the current authenticated user's space route
-  if (spaceId && username && user?.username && decodeURIComponent(username).toLowerCase() !== user.username.toLowerCase()) {
-    return <Navigate to={`/u/${encodeURIComponent(user.username)}/spaces/${spaceId}`} replace />;
+  if (spaceId && routeUsername && currentUsername && routeUsername.toLowerCase() !== currentUsername.toLowerCase()) {
+    return <Navigate to={`/u/${encodeURIComponent(currentUsername)}/spaces/${spaceId}`} replace />;
   }
 
   // For user-private personal routes (/dashboard, /profile, /spaces/create), verify identity
-  if (!spaceId && username && user?.username && decodeURIComponent(username).toLowerCase() !== user.username.toLowerCase()) {
+  if (!spaceId && routeUsername && currentUsername && routeUsername.toLowerCase() !== currentUsername.toLowerCase()) {
     return <NotFoundPage />;
   }
 

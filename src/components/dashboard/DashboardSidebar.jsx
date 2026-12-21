@@ -22,7 +22,6 @@ export default function DashboardSidebar({ activeView = 'community', setActiveVi
 
   const menuItems = [
     { id: 'spaces', label: 'My Spaces', icon: RiFolder5Line },
-    { id: 'my-posts', label: 'My Posts', icon: RiArticleLine },
     { id: 'starred', label: 'Starred Stacks', icon: RiStarLine },
     { id: 'settings', label: 'Settings', icon: RiSettingsLine }
   ];

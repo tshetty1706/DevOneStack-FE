@@ -772,9 +772,19 @@ export default function InboxModal({ visible, onClose, onUnreadCountChange }) {
                     const isUnread = notif.read !== undefined ? !notif.read : !notif.isRead;
                     const notifType = notif.category || notif.type;
 
-                    return (
+                      const isCommunityNotif =
+                        ['post_reply', 'post_vote', 'mention'].includes(notif.category) && Boolean(notif.data?.postId);
+                      return (
                       <div
                         key={notif._id}
+                        onClick={
+                          isCommunityNotif
+                            ? () => {
+                                onClose?.();
+                                navigate(`/community/posts/${notif.data.postId}`);
+                              }
+                            : undefined
+                        }
                         style={{
                           display: 'flex',
                           alignItems: 'center',
@@ -783,6 +793,7 @@ export default function InboxModal({ visible, onClose, onUnreadCountChange }) {
                           padding: '12px 14px',
                           borderBottom: `1px solid ${isLight ? '#f3f4f6' : 'rgba(255,255,255,0.04)'}`,
                           position: 'relative',
+                          cursor: isCommunityNotif ? 'pointer' : 'default',
                           background: isUnread
                             ? (isLight ? 'rgba(99, 102, 241, 0.04)' : 'rgba(99, 102, 241, 0.08)')
                             : 'transparent',
